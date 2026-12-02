@@ -23,6 +23,11 @@
 //!    every buffer of the interface is a slice of bytes of exactly its
 //!    length, so one function frees them all.
 //!
+//! The memory of the module is not capped: it declares no maximum and grows
+//! to the whole 4 GiB of `wasm32` (65536 pages). An address of the interface
+//! is unsigned, so a caller reads the `i32` result of `allocate` as `u32`
+//! (`>>> 0` in JavaScript): it is negative at or above 2^31.
+//!
 //! The JSON of a conversion is `{"sbml": "...", "warnings": ["..."]}` or
 //! `{"cellml": "...", "warnings": ["..."]}` and the JSON of a document
 //! which cannot be read or converted is `{"error": "..."}`, so the caller
