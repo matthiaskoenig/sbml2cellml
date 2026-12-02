@@ -12,7 +12,8 @@
  * `{"cellml": "...", "warnings": [...]}` or `{"error": "..."}`, see the
  * documentation of the crate. `window.sbml2cellmlWasm` holds the two calls
  * the online converter (`converter.js`) and the online simulator
- * (`simulator.js`) convert with.
+ * (`simulator.js`) convert with. The module is not capped: its memory
+ * grows to the whole 4 GiB of wasm32, so every address is read unsigned.
  */
 
 (() => {
@@ -51,7 +52,9 @@
    */
   function write(api, text) {
     const bytes = new TextEncoder().encode(text);
-    const pointer = api.allocate(bytes.length);
+    // an address of the memory is unsigned: the module has up to 4 GiB, and
+    // an i32 result at or above 2^31 reaches JavaScript negative
+    const pointer = api.allocate(bytes.length) >>> 0;
     new Uint8Array(api.memory.buffer, pointer, bytes.length).set(bytes);
     return { pointer, length: bytes.length };
   }
@@ -70,7 +73,7 @@
     const api = wasm.exports;
     const document_ = write(api, text);
     const model = direction === "sbml2cellml" ? write(api, name) : null;
-    const out = api.allocate(8);
+    const out = api.allocate(8) >>> 0;
     if (model === null) {
       api.convert_cellml_to_sbml(document_.pointer, document_.length, out);
     } else {
