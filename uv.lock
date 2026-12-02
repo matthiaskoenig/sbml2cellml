@@ -1343,7 +1343,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.16.6" },
     { name = "sbml2cellml", extras = ["simulate"], marker = "extra == 'testsuite'" },
     { name = "sbml2cellml", extras = ["testsuite"], marker = "extra == 'dev'" },
-    { name = "sbmlsim-core", marker = "extra == 'simulate'", specifier = ">=0.23.0" },
+    { name = "sbmlsim-core", marker = "extra == 'simulate'", specifier = ">=0.63.0" },
     { name = "tox", marker = "extra == 'dev'", specifier = ">=4.61.2" },
     { name = "tox-uv", marker = "extra == 'dev'", specifier = ">=1.20" },
     { name = "ty", marker = "extra == 'dev'", specifier = ">=0.0.108" },
@@ -1353,17 +1353,17 @@ provides-extras = ["simulate", "testsuite", "dev"]
 
 [[package]]
 name = "sbmlsim-core"
-version = "0.23.0"
+version = "0.63.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b0/5b/c5c0add595677b276b0ac27f80d029dcdb3bae3b7d92cb9ac23920506bd6/sbmlsim_core-0.23.0-cp314-abi3-macosx_10_12_x86_64.whl", hash = "sha256:de79c559910591e70f3f7c8bf967558305d0d9e626753d9aad9cf140a93d180e", size = 7173821, upload-time = "2026-11-23T21:26:47.885Z" },
-    { url = "https://files.pythonhosted.org/packages/4f/9a/6e856d1e2e84bb16b16134736dcc1cf108ee92541f363b93b48d55b04a87/sbmlsim_core-0.23.0-cp314-abi3-macosx_11_0_arm64.whl", hash = "sha256:c14bc63814c4b1d2deb534ab1f1a588803d6cae296cdc93ff6b1420bc4619f3e", size = 6402368, upload-time = "2026-11-23T21:26:50.128Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/1b/bbd6ad1088de0a4db5fb0d887bc9fa7b7367f8bcb9eae1c5c5aea715737b/sbmlsim_core-0.23.0-cp314-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:9a2d36f2975294e41cb1916622ccb12b6c691fe617ffab48edc2a9e220214070", size = 5976299, upload-time = "2026-11-23T21:26:51.836Z" },
-    { url = "https://files.pythonhosted.org/packages/44/5a/d4cfd926100d5e985a6f14def8aefb08a619924dd5ad27e95c6834372fe7/sbmlsim_core-0.23.0-cp314-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:b7e3008f1c664ec352a5f241497c3bda0405854d38188e19dc61bf3a61763eda", size = 6893922, upload-time = "2026-11-23T21:26:53.684Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/5f/7da458865d2a7486c057487b48ceee1a7601fbda03960f9a7c7bf43bc01e/sbmlsim_core-0.23.0-cp314-abi3-win_amd64.whl", hash = "sha256:5049c826f7127a9b29c5f2aa54c6a62d20782ed1a1d9259b8924f6311ae47353", size = 6709482, upload-time = "2026-11-23T21:26:55.455Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/84/6ab7bdc31e21737154041aa6aefe04806afac496f86a284102bad8242125/sbmlsim_core-0.63.0-cp314-abi3-macosx_10_12_x86_64.whl", hash = "sha256:24b39bef075964ce199d94697815fc7070fa6f0993284c4097dc941d15d10025", size = 19485711, upload-time = "2026-12-02T09:40:07.537Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/39/3038f387adb5784869d981cced2606190c3efc30c774a85346b461e8b099/sbmlsim_core-0.63.0-cp314-abi3-macosx_11_0_arm64.whl", hash = "sha256:15dbfc9bdf5b10ddb0eab7e4dec48a1260c218623a0354a7cf270f3a93a35317", size = 18375337, upload-time = "2026-12-02T09:40:10.104Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/1a/e7c35634db4d9ae236046140cc8dd17e1e898568d3e416622d2c05ed60da/sbmlsim_core-0.63.0-cp314-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:d4fdb5e5f7ae197f93dc234dbf6a6a26f8533925071cb6fc26b2a6d5f1f68919", size = 17123410, upload-time = "2026-12-02T09:40:12.523Z" },
+    { url = "https://files.pythonhosted.org/packages/04/ea/b91ac0e141a1ead6668b10e1645dfb8a0b5e4d5a5b168a6cef162fd5e850/sbmlsim_core-0.63.0-cp314-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:fc9bef5c1f8cf898a9825e0a594a22a9e0a81ed4322d7e64160cf5e1c09b5d0e", size = 18672432, upload-time = "2026-12-02T09:40:14.917Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/7e/acfebef7b59d67bb8e7e99d89e38eb81fd407d40fc3d8e44d3f4c017a870/sbmlsim_core-0.63.0-cp314-abi3-win_amd64.whl", hash = "sha256:1c320e99580e79c4f7d720d7a369e9ba4066adad0e202221ad3cc52fdd8445cb", size = 18654157, upload-time = "2026-12-02T09:40:17.732Z" },
 ]
 
 [[package]]
