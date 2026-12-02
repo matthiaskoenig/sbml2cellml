@@ -26,7 +26,7 @@ jobs:
       # the toolchain, its components and its targets come from
       # rust-toolchain.toml, which rustup reads on the first cargo call
       - name: Cache the registry and the build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
