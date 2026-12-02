@@ -13,9 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SCRIPT = """
 import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
 const [wasmPath, loaderPath, modelPath] = process.argv.slice(2);
 globalThis.window = {};
-await import(loaderPath);
+await import(pathToFileURL(loaderPath).href);
 const bytes = readFileSync(wasmPath);
 const {instance} = await WebAssembly.instantiate(bytes, {});
 const memory = instance.exports.memory;
