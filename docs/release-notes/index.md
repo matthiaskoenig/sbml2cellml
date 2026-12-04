@@ -4,6 +4,7 @@ The releases of `sbml2cellml`, newest first. Every release is available from [py
 
 | version | date | content |
 | --- | --- | --- |
+| [0.6.2](0.6.2.md) | 2026-12-04 | the rust converters without libsbml and libcellml, which ubuntu 26.04 cannot load |
 | [0.6.1](0.6.1.md) | 2026-12-02 | 4 GiB of memory for the WebAssembly module of the online converter and simulator |
 | [0.6.0](0.6.0.md) | 2026-11-24 | both conversions in rust and in the browser, the online converter and the online simulator of the documentation, events through the roundtrip, hierarchical models, the Physiome check and the model overview |
 | [0.5.0](0.5.0.md) | 2026-11-22 | the SBML models are simulated with sbmlsim-core instead of roadrunner, the cases from a pinned commit of the test suite, timing benchmarks of both simulators, libcellml 0.7.2 with Windows support, python 3.14 |
