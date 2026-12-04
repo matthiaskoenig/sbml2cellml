@@ -3,6 +3,8 @@
 import importlib.metadata
 import logging
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import libsbml
@@ -159,3 +161,34 @@ def test_the_panels_of_the_converter_have_a_simulation() -> None:
     for role in roles:
         assert page.count(role) == 2, f"{role} is not in both panels"
     assert page.count("<canvas></canvas>") == 4, "every panel plots both sides"
+
+
+def test_the_rust_converters_import_neither_libsbml_nor_libcellml() -> None:
+    """`sbml2cellml.rust` converts without libsbml and libcellml, so it does not import them.
+
+    The wheels of libcellml link `libxml2.so.2`, which ubuntu 26.04 does not
+    ship; the package imports its conversions when they are first used.
+    """
+    sbml = (
+        '<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" '
+        'version="2"><model id="m"><listOfParameters><parameter id="k" value="1" '
+        'constant="true"/></listOfParameters></model></sbml>'
+    )
+    code = (
+        "import sys\n"
+        "from sbml2cellml import rust\n"
+        "cellml, warnings, origins = rust.convert_sbml_to_cellml(sys.argv[1], 'm')\n"
+        "assert '<model' in cellml\n"
+        "print(sorted(m for m in ('libsbml', 'libcellml') if m in sys.modules))\n"
+    )
+    found = subprocess.run(
+        [sys.executable, "-c", code, sbml],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert found.stdout.strip() == "[]"
+    # the conversions are the ones of their modules
+    from sbml2cellml.sbml2cellml import convert_sbml2cellml
+
+    assert sbml2cellml.convert_sbml2cellml is convert_sbml2cellml
