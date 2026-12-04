@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "sbml2cellml"
-version = "0.6.1"
+version = "0.6.2"
 description = "sbml2cellml converts between SBML and CellML."
 readme = "README.md"
 requires-python = ">=3.14"
