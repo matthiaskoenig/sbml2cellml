@@ -295,8 +295,9 @@ uv run python scripts/convert_benchmark.py --direction sbml2cellml  # the two en
   is neither converted nor compiled twice in a process, as libopencor
   caches a CellML file; an instance is per simulation. Every field of a
   request of `simulation/1` is explicit (`solver_settings`), the `Runtime`
-  is created once per process (`runtime`; the engine is WebAssembly which
-  Wasmtime compiles to native code, cached in `~/.cache/wasmtime`), `[S1]`
+  is created once per process (`runtime`; a model is native code built
+  with the C compiler of the machine, `load_compiled`, and the runtime
+  caches the library across processes), `[S1]`
   selects a concentration. The states of the solver are amounts, so
   `run_timecourse` multiplies the absolute tolerance with the smallest
   initial value of a state when it is below one (`state_scale` over the

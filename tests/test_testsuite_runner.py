@@ -185,11 +185,12 @@ def test_run_suite_reference_failure_skips_simulations(tmp_path: Path) -> None:
     root = tmp_path / "semantic"
     shutil.copytree(FIXTURES / "00001", root / "00001")
     sbml = root / "00001" / "00001-sbml-l3v2.xml"
-    # a required package sbmlsim-core does not compile, the conversion still runs
+    # a required package sbmlsim-core does not compile (it reads fbc since
+    # 0.73.0, but not qual), the conversion still runs
     text = sbml.read_text().replace(
         "<sbml ",
-        '<sbml xmlns:fbc="http://www.sbml.org/sbml/level3/version1/fbc/version2" '
-        'fbc:required="true" ',
+        '<sbml xmlns:qual="http://www.sbml.org/sbml/level3/version1/qual/version1" '
+        'qual:required="true" ',
         1,
     )
     sbml.write_text(text)

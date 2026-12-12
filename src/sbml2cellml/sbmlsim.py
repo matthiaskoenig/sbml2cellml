@@ -1,7 +1,7 @@
 """Simulation of SBML models with sbmlsim-core.
 
-sbmlsim-core compiles an SBML model to WebAssembly and simulates it with its
-engine (CVODE of SUNDIALS). It is part of the `simulate` extra and imported
+sbmlsim-core compiles an SBML model to native code with the C compiler of
+the machine and simulates it with its engine (CVODE of SUNDIALS). It is part of the `simulate` extra and imported
 when a simulation runs, so the rest of the package works without it. See
 `SBMLSIM_INSTALL`.
 
@@ -220,7 +220,7 @@ def solver_settings(
 def load_model(sbml: str, base_path: Path | None = None) -> Any:
     """Compile and load an SBML model, from the cache when it is there.
 
-    The model is compiled to WebAssembly and loaded into the runtime of the
+    The model is compiled to native code and loaded into the runtime of the
     process; the result is kept by the hash of the SBML text, so a model
     simulated again is neither converted with libsbml nor compiled a second
     time (libopencor caches a CellML file the same way). An instance of the
@@ -249,7 +249,7 @@ def load_model(sbml: str, base_path: Path | None = None) -> Any:
     compiled = _sbmlsim_core().compile_sbml(
         compilable_sbml(sbml, base_path), optimize=True
     )
-    model = runtime().load(compiled.wasm, compiled.description)
+    model = runtime().load_compiled(compiled)
     _MODELS[key] = model
     if len(_MODELS) > MODEL_CACHE_SIZE:
         _MODELS.popitem(last=False)

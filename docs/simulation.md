@@ -40,7 +40,7 @@ pip install "sbml2cellml[simulate]"
 
 ## SBML with sbmlsim-core
 
-[`sbml2cellml.sbmlsim`](api/sbmlsim.md) runs a uniform timecourse of an SBML model. sbmlsim-core compiles the model to WebAssembly and simulates it with its engine, which gives the same results on every host:
+[`sbml2cellml.sbmlsim`](api/sbmlsim.md) runs a uniform timecourse of an SBML model. sbmlsim-core compiles the model to native code with the C compiler of the machine and simulates it with its engine (CVODE of SUNDIALS):
 
 ```python
 from pathlib import Path
@@ -59,7 +59,7 @@ The compiler of sbmlsim-core reads flat SBML level 3 without a required package:
 
 The states of the solver are the amounts of the species, so a model with a small compartment has small states: a species with the concentration 1 in a compartment of 1e-13 litre has the amount 1e-13, far below an absolute tolerance of 1e-12, and CVODE accepts any trajectory of it. `run_timecourse` therefore multiplies the absolute tolerance with the smallest initial value of a state when it is below one (`state_scale` over the states of the compiled model), as roadrunner does; `scale_tolerance=False` switches it off.
 
-`load_model` keeps every model it compiled by the hash of its SBML text (`MODEL_CACHE_SIZE`, 16), so simulating the same model again neither converts it with libsbml nor compiles it a second time; the WebAssembly module of the model is compiled to native code by Wasmtime, which caches the result in `~/.cache/wasmtime` across processes. The simulation itself runs on an instance of its own, so a cached model never carries state from one simulation into the next. `timings` takes the wall time of the two phases when a dictionary is given:
+`load_model` keeps every model it compiled by the hash of its SBML text (`MODEL_CACHE_SIZE`, 16), so simulating the same model again neither converts it with libsbml nor compiles it a second time; the native library of the model is cached by the runtime of sbmlsim-core across processes and reused when the source, the C compiler and the options match. The simulation itself runs on an instance of its own, so a cached model never carries state from one simulation into the next. `timings` takes the wall time of the two phases when a dictionary is given:
 
 ```python
 timings: dict[str, float] = {}
