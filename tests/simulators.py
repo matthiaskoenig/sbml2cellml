@@ -1,6 +1,6 @@
 """The SBML reference simulator of the tests.
 
-sbmlsim-core compiles the model to WebAssembly and simulates it in this
+sbmlsim-core compiles the model to native code and simulates it in this
 process, so the roundtrip tests need no simulator subprocess.
 """
 
