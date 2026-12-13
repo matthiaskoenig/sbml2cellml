@@ -52,7 +52,9 @@ def write_runtime() -> dict[str, int]:
 
     The compiler, the engine and the math library are the modules the python
     package embeds, so the browser compiles and runs a model with the
-    sbmlsim-core of the checks of the repository.
+    sbmlsim-core of the checks of the repository. The third-party notices of
+    sbmlsim-core (`THIRD_PARTY.md`, the libraries the modules contain and
+    their licenses) are written beside them, since the site distributes them.
 
     Returns:
         The size of every file in bytes, by name.
@@ -71,6 +73,9 @@ def write_runtime() -> dict[str, int]:
         path = DESTINATION / f"{name}.wasm"
         path.write_bytes(content)
         written.append(path)
+    notices = DESTINATION / "THIRD_PARTY.md"
+    notices.write_text(sbmlsim_core.THIRD_PARTY, encoding="utf-8")
+    written.append(notices)
     return {path.name: path.stat().st_size for path in sorted(written)}
 
 
