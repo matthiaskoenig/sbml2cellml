@@ -298,6 +298,7 @@ impl<'a> Start<'a> {
             Op::Quotient => (x(0) / x(1)).trunc(),
             Op::Delay => return Err(EvalError::Operator("delay".to_string())),
             Op::RateOf => return Err(EvalError::Operator("rateOf".to_string())),
+            Op::Distrib(distrib) => return Err(EvalError::Operator(distrib.name().to_string())),
             Op::Function(name) => return Err(EvalError::Operator(name.clone())),
             Op::Eq | Op::Neq | Op::Gt | Op::Lt | Op::Geq | Op::Leq => f64::NAN,
             Op::And | Op::Or | Op::Xor | Op::Not | Op::Implies => f64::NAN,

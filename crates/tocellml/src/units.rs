@@ -570,7 +570,11 @@ fn identical(one: &[Unit], other: &[Unit]) -> bool {
 ///
 /// The units which level 1 and 2 have built in do not count, since the reader
 /// defines them for every such model: a model without any unit of its own is
-/// not an incomplete annotation but no annotation.
+/// not an incomplete annotation but no annotation. The reader also gives a
+/// compartment of level 1 and 2 without units the built in unit of its
+/// dimensions and a species without them `substance`, as the conversion of
+/// libsbml to level 3 does, so these do not count either: they are the units
+/// the element has by default, stated or not.
 #[must_use]
 pub fn is_annotated(model: &Model, level: u32) -> bool {
     let model_units = level >= 3
@@ -589,7 +593,34 @@ pub fn is_annotated(model: &Model, level: u32) -> bool {
         .iter()
         .any(|definition| !definition.built_in)
         || model_units
-        || model.compartments.iter().any(|c| c.units.is_some())
+        || model
+            .compartments
+            .iter()
+            .any(|c| stated(c.units.as_deref(), default_compartment_units(c, level)))
         || model.parameters.iter().any(|p| p.units.is_some())
-        || model.species.iter().any(|s| s.substance_units.is_some())
+        || model.species.iter().any(|s| {
+            stated(
+                s.substance_units.as_deref(),
+                (level < 3).then_some("substance"),
+            )
+        })
+}
+
+/// Whether an element states units other than the ones it has by default.
+fn stated(units: Option<&str>, default: Option<&str>) -> bool {
+    units.is_some() && units != default
+}
+
+/// The built in units a compartment of level 1 and 2 has by default, the
+/// ones of its dimensions; `None` in level 3, which has no such default.
+fn default_compartment_units(compartment: &Compartment, level: u32) -> Option<&'static str> {
+    if level >= 3 {
+        return None;
+    }
+    match compartment.spatial_dimensions.unwrap_or(3.0) {
+        3.0 => Some("volume"),
+        2.0 => Some("area"),
+        1.0 => Some("length"),
+        _ => None,
+    }
 }

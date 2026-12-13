@@ -15,6 +15,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -108,10 +114,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
 
 [[package]]
+name = "roxmltree"
+version = "0.21.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "sbml2cellml-cellml"
 version = "0.0.0"
 dependencies = [
- "roxmltree",
+ "roxmltree 0.20.0",
  "thiserror",
 ]
 
@@ -170,11 +185,11 @@ dependencies = [
 
 [[package]]
 name = "sbmlsim-sbml"
-version = "0.22.0"
+version = "0.86.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c7e08bddddeccbc193c6c9214599d5edaeab2c540768bf0b9367a0d09c3e754"
+checksum = "9b3e5d11cdfa42214639dda3541bccb356197c0fcb78f297110f4179e48c6c85"
 dependencies = [
- "roxmltree",
+ "roxmltree 0.21.3",
  "thiserror",
 ]
 

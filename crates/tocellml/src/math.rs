@@ -40,6 +40,10 @@ pub enum MathError {
     /// right-hand side of the equation of its variable before.
     #[error("'rateOf' is replaced before the mathematics is written")]
     RateOf,
+    /// A draw from a distribution of the SBML package distrib (`normal`,
+    /// `uniform`), which CellML has no counterpart for.
+    #[error("'{0}' draws from a distribution, which has no counterpart in CellML")]
+    Distrib(&'static str),
     /// A factorial of something which is no constant: CellML has neither
     /// factorial nor gamma, so only the value of a constant one is written.
     #[error("'factorial' of a formula which is no constant has no counterpart in CellML")]
@@ -368,6 +372,7 @@ fn apply(op: &Op, args: &[Sbml], names: &Names, units: &mut Units) -> Result<Nod
     match op {
         Op::Delay => return Err(MathError::Delay),
         Op::RateOf => return Err(MathError::RateOf),
+        Op::Distrib(distrib) => return Err(MathError::Distrib(distrib.name())),
         Op::Function(name) => return Err(MathError::Unknown(name.clone())),
         // CellML has neither factorial nor gamma: the factorial of a
         // constant is the number it stands for, one of a variable has no
@@ -587,6 +592,7 @@ fn operator(op: &Op) -> &'static str {
         Op::Implies => "implies",
         Op::Delay => "delay",
         Op::RateOf => "rateOf",
+        Op::Distrib(distrib) => distrib.name(),
         Op::Function(_) => "function",
     }
 }
