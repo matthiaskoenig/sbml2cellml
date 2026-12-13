@@ -16,6 +16,7 @@ module the converter of the page says that it is not built, the rest of the
 page works.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -33,7 +34,10 @@ TARGET = "wasm32-unknown-unknown"
 PROFILE = "wasm"
 """The cargo profile of the module, small and without unwinding."""
 
-MODULE = ROOT / "target" / TARGET / PROFILE / "sbml2cellml_wasm.wasm"
+TARGET_DIR = Path(os.environ.get("CARGO_TARGET_DIR") or ROOT / "target")
+"""The target directory of cargo, `CARGO_TARGET_DIR` when it is set."""
+
+MODULE = TARGET_DIR / TARGET / PROFILE / "sbml2cellml_wasm.wasm"
 """Where cargo writes the module."""
 
 DESTINATION = ROOT / "docs" / "converter" / "sbml2cellml.wasm"
