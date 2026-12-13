@@ -1,14 +1,14 @@
 """Simulation of SBML models with sbmlsim-core.
 
 sbmlsim-core compiles an SBML model to native code with the C compiler of
-the machine and simulates it with its engine (CVODE of SUNDIALS). It is part of the `simulate` extra and imported
-when a simulation runs, so the rest of the package works without it. See
-`SBMLSIM_INSTALL`.
+the machine and simulates it with its engine (CVODE of SUNDIALS). It is part
+of the `simulate` extra and imported when a simulation runs, so the rest of
+the package works without it. See `SBMLSIM_INSTALL`.
 
-The compiler reads flat SBML level 3 (version 1 or 2) without a required
-package, while the converters read every level: `compilable_sbml` converts a
-level 1 or 2 model and flattens the `comp` package of a model before it is
-compiled.
+The compiler reads SBML level 3 (version 1 or 2) and refuses a required
+package it does not support, while the converters read every level:
+`compilable_sbml` converts a level 1 or 2 model and flattens the `comp`
+package of a model before it is compiled.
 """
 
 import hashlib

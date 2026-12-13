@@ -440,6 +440,13 @@ fn what_cellml_has_no_counterpart_for_is_refused() {
         ),
         Err(MathError::RateOf)
     );
+    // a draw from a distribution of the package distrib
+    assert_eq!(
+        convert(
+            r#"<apply><csymbol definitionURL="http://www.sbml.org/sbml/symbols/distrib/normal">normal</csymbol><ci>a</ci><ci>b</ci></apply>"#
+        ),
+        Err(MathError::Distrib("normal"))
+    );
     // a `<math>` element without an expression in it
     assert_eq!(convert(""), Err(MathError::Empty));
     assert_eq!(

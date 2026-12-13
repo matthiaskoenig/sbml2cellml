@@ -418,10 +418,24 @@ fn a_model_states_units_when_an_element_or_the_model_has_them() {
     let (_, species) = units_of(&level2(
         r#"<listOfCompartments><compartment id="cell" size="1"/></listOfCompartments>
            <listOfSpecies>
-             <species id="S1" compartment="cell" initialAmount="1" substanceUnits="substance"/>
+             <species id="S1" compartment="cell" initialAmount="1" substanceUnits="mole"/>
            </listOfSpecies>"#,
     ));
     assert!(is_annotated(&species, 2));
+    let (_, default_species) = units_of(&level2(
+        r#"<listOfCompartments><compartment id="cell" size="1"/></listOfCompartments>
+           <listOfSpecies>
+             <species id="S1" compartment="cell" initialAmount="1"/>
+           </listOfSpecies>"#,
+    ));
+    assert!(
+        !is_annotated(&default_species, 2),
+        "the substance a species of level 2 has by default is no annotation"
+    );
+    let (_, compartment) = units_of(&level2(
+        r#"<listOfCompartments><compartment id="cell" size="1" units="litre"/></listOfCompartments>"#,
+    ));
+    assert!(is_annotated(&compartment, 2));
     let (_, model_units) = units_of(&level3(
         r#"<listOfParameters><parameter id="k" value="1" constant="true"/></listOfParameters>"#,
     ));
