@@ -209,7 +209,7 @@ pub fn convert(model: &Model) -> Result<Conversion, ConvertError> {
         // read, the rule holds at every time: the initial value of such a
         // variable is left out, with the warning of the analysis
         let assigned = matches!(
-            analysis::equation_of(&analysis, quantity).map(|equation| equation.kind),
+            ids.equation(quantity).map(|equation| equation.kind),
             Some(EquationKind::Assignment { .. })
         ) && !analysis.computed.contains(&quantity);
         let mut value = None;
@@ -235,7 +235,7 @@ pub fn convert(model: &Model) -> Result<Conversion, ConvertError> {
                     }
                 }
             } else if !analysis.states.contains(&quantity)
-                && analysis::equation_of(&analysis, quantity).is_none()
+                && ids.equation(quantity).is_none()
                 && !analysis.implicit.contains(&quantity)
             {
                 warnings.push(format!(

@@ -6,6 +6,12 @@ The [conversion boxplots and histograms](benchmarks.md#conversion-times) include
 
 **Benchmark versions**  sbml2cellml 0.7.0, Python 3.14.10, python-libsbml 5.22.0, libcellml 0.7.2, sbmlsim-sbml 0.93.0 and Matplotlib 3.11.2.
 
+## Repeated conversions
+
+The Python converters keep up to four large, self-contained conversions per direction in memory. An immediate repeat returns a fresh model and writes the requested files again. Changing the source or its RDF metadata changes the lookup. The cache is local to the Python process. Separate command-line invocations start empty.
+
+Use `cache=False` to repeat every step, for example when measuring first conversions or collecting all conversion warnings again. This keeps validation enabled. Unvalidated conversions, models with external dependencies and hierarchical output bypass the cache.
+
 ## SBML to CellML
 
 ### Python
@@ -159,7 +165,14 @@ cellml2sbml model.cellml --engine python # convert with libcellml instead of rus
 cellml2sbml model.cellml -v
 ```
 
-By default the document is checked with the libsbml consistency checks and a `SBMLValidationError` with the messages is raised on errors (unit problems are warnings and do not stop the conversion).
+By default the converter runs libSBML consistency checks and raises `SBMLValidationError` on errors. For flat SBML Level 3 Version 2 output, deriving the formula units can take seconds per model and produces warnings only. The converter omits that pass. For the complete log including unit warnings, run the full check on the returned document.
+
+```python
+from sbml2cellml.sbml import validate_document
+
+errors = validate_document(doc)
+doc.printErrors()
+```
 
 ### Engines
 

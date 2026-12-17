@@ -59,3 +59,24 @@ def test_validate_inconsistent_document() -> None:
     errors = validate_document(doc)
     assert errors
     assert errors[0].startswith("[Error]") or errors[0].startswith("[ERROR]")
+
+
+def test_error_only_validation_preserves_settings() -> None:
+    """Omitting L3V2 unit warnings keeps errors and the caller's check mask."""
+    doc = parameter_document()
+    doc.setConsistencyChecks(libsbml.LIBSBML_CAT_MODELING_PRACTICE, False)
+    mask = doc.getApplicableValidators()
+    parameter = doc.getModel().getParameter("k")
+    parameter.setConstant(False)
+    parameter.setUnits("second")
+    rule = doc.getModel().createAssignmentRule()
+    rule.setVariable("k")
+    rule.setMath(libsbml.parseL3Formula("1 metre"))
+    assert validate_document(doc, check_units=False) == []
+    assert doc.getNumErrors() == 0
+    assert doc.getApplicableValidators() == mask
+    assert validate_document(doc) == []
+    assert doc.getNumErrors() > 0
+    parameter.setConstant(True)
+    errors = validate_document(doc, check_units=False)
+    assert errors and errors == validate_document(doc)

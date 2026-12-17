@@ -539,13 +539,21 @@ fn collect(model: &Model, warnings: &mut Vec<String>) -> Result<Formulas, Conver
         .chain(formulas.algebraic_rules.iter())
         .map(|(id, _)| id.as_str())
         .collect();
-    let changing = changing(model, &formulas.assignment_rules, &solved);
+    // Resolve each reaction participant in constant time. Keep encounter
+    // order in the vectors which determine equation and warning order.
+    let species: HashMap<&str, &Species> = model
+        .species
+        .iter()
+        .rev()
+        .map(|s| (s.id.as_str(), s))
+        .collect();
+    let changing = changing(model, &species, &formulas.assignment_rules, &solved);
     formulas.amounts = amounts(model, &computed, &rated, &changing, &mut used);
     drop(computed);
     drop(rated);
     drop(solved);
     rate_rules_of_amounts(&mut formulas);
-    formulas.reaction_terms = reaction_terms(model, &formulas, warnings);
+    formulas.reaction_terms = reaction_terms(model, &species, &formulas, warnings);
 
     // CellML knows the variable of integration only from a differential
     // equation: a model whose formulas use time without one gets a state
@@ -781,6 +789,7 @@ fn symbols(node: &Sbml) -> Vec<&str> {
 /// does not change its target.
 fn changing(
     model: &Model,
+    species_by_id: &HashMap<&str, &Species>,
     assignment_rules: &[(String, Sbml)],
     solved: &HashSet<&str>,
 ) -> HashSet<String> {
@@ -788,7 +797,10 @@ fn changing(
     for reaction in &model.reactions {
         changing.insert(reaction.id.clone());
         for reference in references(reaction) {
-            if !boundary(model, &reference.species) {
+            if !species_by_id
+                .get(reference.species.as_str())
+                .is_some_and(|s| s.boundary_condition)
+            {
                 changing.insert(reference.species.clone());
             }
         }
@@ -825,16 +837,6 @@ fn changing(
             return changing;
         }
     }
-}
-
-/// Whether the species is a boundary species, which the reactions do not
-/// change.
-fn boundary(model: &Model, species: &str) -> bool {
-    model
-        .species
-        .iter()
-        .find(|candidate| candidate.id == species)
-        .is_some_and(|species| species.boundary_condition)
 }
 
 /// The species in concentration which need a variable of their amount: the
@@ -925,10 +927,12 @@ fn amounts(
 /// variable of its amount gets the rate of change of that variable.
 fn reaction_terms(
     model: &Model,
+    species_by_id: &HashMap<&str, &Species>,
     formulas: &Formulas,
     warnings: &mut Vec<String>,
 ) -> Vec<(String, Sbml)> {
     let converted: HashSet<&str> = formulas.rates.iter().map(|(id, _)| id.as_str()).collect();
+    let mut positions = HashMap::new();
     let mut terms: Vec<(String, Vec<(Op, Sbml)>)> = Vec::new();
     for reaction in &model.reactions {
         if !converted.contains(reaction.id.as_str()) {
@@ -939,7 +943,10 @@ fn reaction_terms(
             (Op::Plus, &reaction.products),
         ] {
             for reference in list {
-                if boundary(model, &reference.species) {
+                if species_by_id
+                    .get(reference.species.as_str())
+                    .is_some_and(|s| s.boundary_condition)
+                {
                     continue;
                 }
                 let factor = stoichiometry(&reaction.id, reference, warnings);
@@ -948,17 +955,20 @@ fn reaction_terms(
                     Some(factor) => apply(Op::Times, vec![factor, rate]),
                     None => rate,
                 };
-                match terms.iter_mut().find(|(id, _)| *id == reference.species) {
-                    Some((_, species)) => species.push((sign.clone(), term)),
-                    None => terms.push((reference.species.clone(), vec![(sign.clone(), term)])),
-                }
+                let index = positions
+                    .entry(reference.species.as_str())
+                    .or_insert_with(|| {
+                        terms.push((reference.species.clone(), Vec::new()));
+                        terms.len() - 1
+                    });
+                terms[*index].1.push((sign.clone(), term));
             }
         }
     }
 
     let mut result = Vec::new();
     for (id, signed) in terms {
-        let Some(species) = model.species.iter().find(|species| species.id == id) else {
+        let Some(species) = species_by_id.get(id.as_str()) else {
             continue;
         };
         let mut formula = signed_sum(signed);

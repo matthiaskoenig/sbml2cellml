@@ -120,7 +120,9 @@ def read_document(sbml_path: Path) -> libsbml.SBMLDocument:
     return doc
 
 
-def validate_document(doc: libsbml.SBMLDocument) -> list[str]:
+def validate_document(
+    doc: libsbml.SBMLDocument, *, check_units: bool = True
+) -> list[str]:
     """Check the consistency of a document.
 
     Runs the libsbml consistency checks (units, identifiers, MathML, SBO,
@@ -130,10 +132,22 @@ def validate_document(doc: libsbml.SBMLDocument) -> list[str]:
 
     Args:
         doc: SBML document.
+        check_units: include unit warnings in the document log. Conversions
+            of flat Level 3 Version 2 models only use error-level messages.
 
     Returns:
         The messages of severity error or fatal, empty for a consistent document.
     """
     doc.getErrorLog().clearLog()
-    doc.checkConsistency()
+    # The standard (non-strict) Level 3 Version 2 unit checks produce
+    # warnings only. Deriving formula units can take seconds per model.
+    if check_units or (doc.getLevel(), doc.getVersion()) != (3, 2):
+        doc.checkConsistency()
+    else:
+        validators = doc.getApplicableValidators()
+        try:
+            doc.setConsistencyChecks(libsbml.LIBSBML_CAT_UNITS_CONSISTENCY, False)
+            doc.checkConsistency()
+        finally:
+            doc.setApplicableValidators(validators)
     return _errors(doc)

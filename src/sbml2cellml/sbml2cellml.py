@@ -36,7 +36,7 @@ import dataclasses
 import logging
 import math
 from collections.abc import Callable, Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -45,6 +45,7 @@ import libsbml
 
 from sbml2cellml import astnodes, cellml, mathml, rust, sbml
 from sbml2cellml import metadata as sbml_metadata
+from sbml2cellml._cache import ModelCache
 from sbml2cellml.cellml import CellMLValidationError
 from sbml2cellml.cellmlunits import CellMLUnits
 from sbml2cellml.mathml import (
@@ -69,6 +70,13 @@ METADATA_SUFFIX = ".rdf"
 MISSING_UNITS_LOGGED = 10
 
 
+# Cache validated snapshots only. No libSBML objects survive their document.
+_VALIDATED: ModelCache[
+    tuple[str, str, Engine, bool],
+    tuple[libcellml.Model, dict[str, sbml_metadata.Record]],
+] = ModelCache()
+
+
 class SBML2CellMLConversionError(ValueError):
     """The SBML document cannot be converted."""
 
@@ -79,6 +87,8 @@ def convert_sbml2cellml(
     validate: bool = True,
     metadata: bool = True,
     engine: Engine = "auto",
+    *,
+    cache: bool = True,
 ) -> libcellml.Model:
     """Convert an SBML file to a CellML model.
 
@@ -96,6 +106,8 @@ def convert_sbml2cellml(
             libcellml and this module, and `"auto"` for rust, with python
             for a model the rust converter refuses (a formula with a
             delay).
+        cache: reuse a private snapshot for repeated conversions of large,
+            self-contained models. Disable to repeat every conversion step.
 
     Returns:
         The CellML model.
@@ -108,7 +120,41 @@ def convert_sbml2cellml(
     sbml_path = Path(sbml_path)
     if not sbml_path.is_file():
         raise SBML2CellMLConversionError(f"SBML file does not exist: '{sbml_path}'.")
-    doc: libsbml.SBMLDocument = libsbml.readSBMLFromFile(str(sbml_path))
+    model, records = _convert_file(
+        sbml_path, engine, validate, metadata and cellml_path is not None, cache
+    )
+    if cellml_path is not None:
+        cellml.write_model(model, cellml_path)
+        logger.info("CellML written to '%s'", cellml_path)
+        if metadata:
+            _write_metadata(records, Path(cellml_path))
+    return model
+
+
+def _convert_file(
+    sbml_path: Path, engine: Engine, validate: bool, with_records: bool, cache: bool
+) -> tuple[libcellml.Model, dict[str, sbml_metadata.Record]]:
+    """Read one input snapshot. Cache only successful flat conversions."""
+    text = None
+    cache_key = None
+    if engine != "python":
+        # Use the same XML for the reader, converter and cache. The Python
+        # engine and compressed documents use libSBML's file reader.
+        with suppress(UnicodeDecodeError):
+            text = sbml_path.read_text(encoding="utf-8")
+    if cache and text is not None and validate and _VALIDATED.eligible(text):
+        # The file stem supplies the model name for anonymous models.
+        cache_key = (text, sbml_path.stem, engine, with_records)
+        cached = _VALIDATED.get(cache_key)
+        if cached is not None:
+            snapshot, records = cached
+            return snapshot.clone(), records
+
+    doc: libsbml.SBMLDocument = (
+        libsbml.readSBMLFromString(text)
+        if text is not None
+        else libsbml.readSBMLFromFile(str(sbml_path))
+    )
     model_sbml: libsbml.Model | None = doc.getModel()
     if model_sbml is None:
         raise SBML2CellMLConversionError(f"No model in SBML file '{sbml_path}'.")
@@ -133,15 +179,12 @@ def convert_sbml2cellml(
     elements: dict[str, libsbml.SBase] = {}
     if engine != "python":
         try:
-            # the text of the file unless libsbml wrote the flattened
-            # document, so that the model is not serialized again
-            text = (
-                libsbml.writeSBMLToString(doc)
-                if flattened is not None
-                else sbml_path.read_text(encoding="utf-8")
-            )
+            if flattened is not None or text is None:
+                # The caller can change an external model independently.
+                cache_key = None
+                text = libsbml.writeSBMLToString(doc)
             model, elements = _convert_with_rust(
-                text, mid, model_sbml if metadata and cellml_path is not None else None
+                text, mid, model_sbml if with_records else None
             )
         except rust.RustError as err:
             if engine == "rust":
@@ -165,13 +208,10 @@ def convert_sbml2cellml(
                 f"{len(issues)} errors:\n{cellml.format_issues(issues)}"
             )
 
-    if cellml_path is not None:
-        cellml.write_model(model, cellml_path)
-        logger.info("CellML written to '%s'", cellml_path)
-        if metadata:
-            _write_metadata(elements, Path(cellml_path))
-
-    return model
+    records = sbml_metadata.collect_metadata(elements) if with_records else {}
+    if cache_key is not None:
+        _VALIDATED.put(cache_key, (model.clone(), records))
+    return model, records
 
 
 def _convert_with_rust(
@@ -203,17 +243,18 @@ def _convert_with_rust(
     for warning in warnings:
         logger.warning("%s", warning)
     model = cellml.parse_model(cellml_text, f"model '{mid}' of the rust engine")
-    _set_ids(model)
+    variable_ids = _set_ids(model)
     logger.info("Converted the model '%s' with the rust engine", mid)
     if model_sbml is None:
         return model, {}
-    return model, _rust_elements(model_sbml, model, origins)
+    return model, _rust_elements(model_sbml, model, origins, variable_ids)
 
 
 def _rust_elements(
     model_sbml: libsbml.Model,
     model: libcellml.Model,
     origins: list[rust.Origin],
+    variable_ids: set[str],
 ) -> dict[str, libsbml.SBase]:
     """The SBML element of every CellML element of a conversion in rust.
 
@@ -226,40 +267,48 @@ def _rust_elements(
         model: the CellML model with its ids.
         origins: the SBML element of every CellML element, from the rust
             conversion.
+        variable_ids: variable names assigned as ids by `_set_ids`.
 
     Returns:
         The SBML element by the id of its CellML element, as
         `_metadata_elements` gives it for the python engine.
     """
-    component: libcellml.Component = model.component(COMPONENT_ID)
+    # Keep the order of the origins, but resolve global symbols once.
+    # getElementBySId scans the model and component.variable(name) scans
+    # every preceding variable. Local parameters are scoped by reaction.
+    symbols = {
+        item.getId(): item
+        for items in (
+            model_sbml.getListOfCompartments(),
+            model_sbml.getListOfSpecies(),
+            model_sbml.getListOfParameters(),
+            model_sbml.getListOfReactions(),
+        )
+        for item in items
+    }
     elements: dict[str, libsbml.SBase] = {}
     for name, kind, sid, pid in origins:
         element: libsbml.SBase | None
-        cellml_id: str
+        cellml_id = name
         if kind == "model":
             element, cellml_id = model_sbml, model.id()
-        elif kind == "event":
-            # the trigger variable carries what a reset cannot express
-            variable = component.variable(name)
-            if variable is None:
-                continue
-            element, cellml_id = _event_of(model_sbml, sid), variable.id()
         elif kind == "units":
             units: libcellml.Units | None = model.units(name)
             if units is None:
                 continue
             element, cellml_id = model_sbml.getUnitDefinition(sid), units.id()
+        elif name not in variable_ids:
+            continue
+        elif kind == "event":
+            element = _event_of(model_sbml, sid)
+        elif kind == "local_parameter":
+            reaction = symbols.get(sid)
+            law = None if reaction is None else reaction.getKineticLaw()
+            element = None if law is None else law.getParameter(pid)
+        elif kind == "species_reference":
+            element = model_sbml.getElementBySId(sid)
         else:
-            variable: libcellml.Variable | None = component.variable(name)
-            if variable is None:
-                continue
-            cellml_id = variable.id()
-            if kind == "local_parameter":
-                reaction: libsbml.Reaction | None = model_sbml.getReaction(sid)
-                law = None if reaction is None else reaction.getKineticLaw()
-                element = None if law is None else law.getParameter(pid)
-            else:
-                element = model_sbml.getElementBySId(sid)
+            element = symbols.get(sid)
         if element is not None and cellml_id:
             elements[cellml_id] = element
     return elements
@@ -317,24 +366,28 @@ def _convert_with_python(
     return model, _metadata_elements(model_sbml, model, cellml_units, formulas)
 
 
-def _set_ids(model: libcellml.Model) -> None:
+def _set_ids(model: libcellml.Model) -> set[str]:
     """Give the model, its variables and its units an id.
 
     CellML has no metadata, an `id` is what external metadata points at
     (`sbml2cellml.metadata`). A variable has its name as id, which is unique
     in the single component; units are `units_<name>` and the model has its
-    name, both with a numeric suffix when the id is taken.
+    name, both with a numeric suffix when the id is taken. Return the
+    variable ids for metadata lookup.
     """
     component: libcellml.Component = model.component(COMPONENT_ID)
-    used: set[str] = set()
+    variable_ids: set[str] = set()
     for k in range(component.variableCount()):
         variable: libcellml.Variable = component.variable(k)
-        variable.setId(variable.name())
-        used.add(variable.name())
+        name = variable.name()
+        variable.setId(name)
+        variable_ids.add(name)
+    used = variable_ids.copy()
     for k in range(model.unitsCount()):
         units: libcellml.Units = model.units(k)
         units.setId(unique_sid(f"units_{units.name()}", used))
     model.setId(unique_sid(model.name(), used))
+    return variable_ids
 
 
 #: an expansion of libsbml: the option of the conversion, what it expands, what
@@ -2214,6 +2267,7 @@ def _collect_reaction_terms(
         The right hand side of `d variable / d time`, by the id of the
         species or of the variable of its amount.
     """
+    species_by_id = {s.getId(): s for s in model_sbml.getListOfSpecies()}
     terms: dict[str, list[tuple[int, libsbml.ASTNode]]] = {}
     reaction: libsbml.Reaction
     for reaction in model_sbml.getListOfReactions():
@@ -2227,7 +2281,7 @@ def _collect_reaction_terms(
         ):
             for index, reference in enumerate(references):
                 sid: str = reference.getSpecies()
-                if model_sbml.getSpecies(sid).getBoundaryCondition():
+                if species_by_id[sid].getBoundaryCondition():
                     continue
                 factor = _stoichiometry_factor(
                     rid, reference, stoichiometries.get((rid, role, index))
@@ -2243,7 +2297,7 @@ def _collect_reaction_terms(
     result: dict[str, libsbml.ASTNode] = {}
     for sid, signed_terms in terms.items():
         formula = astnodes.signed_sum(signed_terms)
-        species: libsbml.Species = model_sbml.getSpecies(sid)
+        species: libsbml.Species = species_by_id[sid]
         # the conversion factor of the species, else of the model, converts
         # the extent of the reactions into the amount of the species
         factor_id: str = (
@@ -2347,7 +2401,9 @@ def _event_of(model_sbml: libsbml.Model, sid: str) -> libsbml.Event | None:
     return None
 
 
-def _write_metadata(elements: dict[str, libsbml.SBase], cellml_path: Path) -> None:
+def _write_metadata(
+    records: dict[str, sbml_metadata.Record], cellml_path: Path
+) -> None:
     """Write the metadata of the elements next to the CellML file.
 
     A model without metadata has no file; the file of an earlier conversion
@@ -2355,7 +2411,6 @@ def _write_metadata(elements: dict[str, libsbml.SBase], cellml_path: Path) -> No
     model. A file which has no metadata of the CellML file is left alone.
     """
     path = cellml_path.with_suffix(METADATA_SUFFIX)
-    records = sbml_metadata.collect_metadata(elements)
     if records:
         sbml_metadata.write_metadata(records, cellml_path.name, path)
         return
