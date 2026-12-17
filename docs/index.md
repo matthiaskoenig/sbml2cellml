@@ -164,7 +164,7 @@ The sliders set the first parameters of the model, the same values on both sides
 - the same check for the manually curated models of [BioModels](https://www.biomodels.org), results on the [BioModels](biomodels.md) page
 - the same check for the CellML models of the [Physiome Model Repository](https://models.physiomeproject.org), from the CellML side, results on the [Physiome](physiome.md) page
 - an overview of which models of the three checks work, on the [Models](models.md) page
-- the wall time of the two simulators over the same models, on the [Benchmarks](benchmarks.md) page
+- conversion time histograms in both directions and simulation times over the same models, on the [Benchmarks](benchmarks.md) page
 
 ## Quickstart
 

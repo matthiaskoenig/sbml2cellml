@@ -8,7 +8,7 @@ This file provides guidance when working with code in this repository.
 L3V2 with libsbml and libcellml and simulates the result with libopencor.
 The CellML to SBML conversion runs in rust by default (`crates/`, the
 module `sbml2cellml._rust`), with the python engine for what it does not
-do. Python 3.14 (`.python-version`), packaged with
+do. Python 3.12 through 3.15 (3.14 in `.python-version`), packaged with
 maturin, which builds the rust module into the wheel (version in
 `pyproject.toml`, `src/sbml2cellml/__init__.py` and `CITATION.cff`,
 bumped together by bump-my-version; the crates are internal and keep the
@@ -535,7 +535,7 @@ uv run python scripts/convert_benchmark.py --direction sbml2cellml  # the two en
   trigger, in the order the python converter
   collects them), which the python package turns into the metadata of the
   conversion.
-  `crates/python` is the module `sbml2cellml._rust` (pyo3, `abi3-py314`,
+  `crates/python` is the module `sbml2cellml._rust` (pyo3, `abi3-py312`,
   no default member of the workspace: a test binary would have to link
   libpython) with both conversions, `convert_cellml_to_sbml` (with the
   mappings of the conversion) and `convert_sbml_to_cellml` (with its

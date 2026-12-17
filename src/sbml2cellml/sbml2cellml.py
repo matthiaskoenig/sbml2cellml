@@ -452,7 +452,7 @@ def _assign_nan(model_sbml: libsbml.Model) -> None:
     names_of: dict[str, set[str]] = {}
     for sid, formula in left.items():
         names_of[sid] = set()
-        _collect_names(formula, libsbml.AST_NAME, names_of[sid])
+        astnodes.collect_names(formula, libsbml.AST_NAME, names_of[sid])
     known = {
         sid
         for sid, formula in left.items()
@@ -499,7 +499,7 @@ def _is_known(
     """
     names: set[str] = set()
     for node_type in _UNKNOWN_NODES:
-        _collect_names(formula, node_type, names)
+        astnodes.collect_names(formula, node_type, names)
     return not names and all(
         isinstance(
             model_sbml.getElementBySId(sid),
@@ -742,22 +742,6 @@ def _rate_of_in_initial_assignments(
             assignment.setMath(_expand_rate_of(math, derivatives, formulas.computed))
 
 
-def _collect_names(
-    node: libsbml.ASTNode | None, node_type: int, names: set[str]
-) -> None:
-    """Collect the names of the nodes of a type in a formula.
-
-    E.g. the functions it calls (`AST_FUNCTION`) or the ids it uses
-    (`AST_NAME`).
-    """
-    if node is None:
-        return
-    if node.getType() == node_type:
-        names.add(node.getName())
-    for k in range(node.getNumChildren()):
-        _collect_names(node.getChild(k), node_type, names)
-
-
 def _recursive_functions(model_sbml: libsbml.Model) -> list[str]:
     """Ids of the function definitions which call themselves.
 
@@ -771,7 +755,7 @@ def _recursive_functions(model_sbml: libsbml.Model) -> list[str]:
     definition: libsbml.FunctionDefinition
     for definition in model_sbml.getListOfFunctionDefinitions():
         names: set[str] = set()
-        _collect_names(definition.getMath(), libsbml.AST_FUNCTION, names)
+        astnodes.collect_names(definition.getMath(), libsbml.AST_FUNCTION, names)
         calls[definition.getId()] = names
     recursive = []
     for fid in sorted(calls):
@@ -1125,7 +1109,7 @@ def _match_algebraic_rules(
     candidates: list[list[str]] = []
     for formula in rules:
         names: set[str] = set()
-        _collect_names(formula, libsbml.AST_NAME, names)
+        astnodes.collect_names(formula, libsbml.AST_NAME, names)
         candidates.append(sorted(sid for sid in names if free(sid)))
 
     rule_of: dict[str, int] = {}
@@ -1240,9 +1224,9 @@ def _changing(
     names_of: dict[str, set[str]] = {}
     for vid, formula in assignment_rules.items():
         names: set[str] = set()
-        _collect_names(formula, libsbml.AST_NAME, names)
+        astnodes.collect_names(formula, libsbml.AST_NAME, names)
         times: set[str] = set()
-        _collect_names(formula, libsbml.AST_NAME_TIME, times)
+        astnodes.collect_names(formula, libsbml.AST_NAME_TIME, times)
         if times:
             changing.add(vid)
         names_of[vid] = names
@@ -1826,21 +1810,21 @@ def _uses_time(model_sbml: libsbml.Model) -> bool:
     names: set[str] = set()
     rule: libsbml.Rule
     for rule in model_sbml.getListOfRules():
-        _collect_names(rule.getMath(), libsbml.AST_NAME_TIME, names)
+        astnodes.collect_names(rule.getMath(), libsbml.AST_NAME_TIME, names)
     reaction: libsbml.Reaction
     for reaction in model_sbml.getListOfReactions():
         if reaction.getKineticLaw() is not None:
-            _collect_names(
+            astnodes.collect_names(
                 reaction.getKineticLaw().getMath(), libsbml.AST_NAME_TIME, names
             )
     event: libsbml.Event
     for event in model_sbml.getListOfEvents():
         trigger: libsbml.Trigger = event.getTrigger()
         if trigger is not None:
-            _collect_names(trigger.getMath(), libsbml.AST_NAME_TIME, names)
+            astnodes.collect_names(trigger.getMath(), libsbml.AST_NAME_TIME, names)
         assignment: libsbml.EventAssignment
         for assignment in event.getListOfEventAssignments():
-            _collect_names(assignment.getMath(), libsbml.AST_NAME_TIME, names)
+            astnodes.collect_names(assignment.getMath(), libsbml.AST_NAME_TIME, names)
     return bool(names)
 
 
@@ -1970,7 +1954,7 @@ def _constants_of_algebraic_rules(
     names: set[str] = set()
     for vid, formula in formulas.algebraic_rules.items():
         rule_names: set[str] = set()
-        _collect_names(formula, libsbml.AST_NAME, rule_names)
+        astnodes.collect_names(formula, libsbml.AST_NAME, rule_names)
         names |= rule_names
         # the unknown of another algebraic rule cannot be stated as a
         # constant, it loses its guess instead

@@ -13,36 +13,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.315,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00276,
-     "setup_seconds": 0.107,
+     "seconds": 0.00653,
+     "setup_seconds": 0.291,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00274,
-     "setup_seconds": 0.0808,
+     "seconds": 0.00671,
+     "setup_seconds": 0.218,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.303,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00327,
-     "setup_seconds": 0.0303,
+     "seconds": 0.00516,
+     "setup_seconds": 0.311,
      "status": "pass"
     }
    },
@@ -61,36 +61,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0845,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000946,
-     "setup_seconds": 0.0384,
+     "seconds": 0.00266,
+     "setup_seconds": 0.205,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000948,
-     "setup_seconds": 0.033,
+     "seconds": 0.00258,
+     "setup_seconds": 0.103,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.184,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00118,
-     "setup_seconds": 0.0102,
+     "seconds": 0.00243,
+     "setup_seconds": 0.0864,
      "status": "pass"
     }
    },
@@ -115,7 +115,7 @@
     },
     "libopencor": {
      "max_excess": null,
-     "message": "SimulationFailure: libopencor: worker died during simulate_cellml",
+     "message": "SimulationFailure: libopencor: SimulationError: file: CellML file | Analyser: the units in 'HR' in component 'HR_Combined' are not equivalent. 'Period' is in 'Sec_per_Beat' (i.e. 'Beats^-1 x second') while 'HR' is in 'Beats_per_min^-1' (i.e. '10^-1.77815 x Beats^-1 x second').; CellML file | Analyser: variable 'Eps_2' in component 'Coupling_Dynamics' is underconstrained.; CellML file | Analyser: variable 'Eps_1' in component 'Coupling_Dynamics' is underconstrained.; CellML file | Analyser: variable 'Eps_3' in component 'Coupling_Dynamics' is underconstrained.",
      "seconds": null,
      "setup_seconds": null,
      "status": "fail"
@@ -157,36 +157,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0251,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000135,
-     "setup_seconds": 0.0189,
+     "seconds": 0.000334,
+     "setup_seconds": 0.0187,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000144,
-     "setup_seconds": 0.00592,
+     "seconds": 0.000373,
+     "setup_seconds": 0.0181,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0898,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -9.98e-07,
      "message": "",
-     "seconds": 0.000201,
-     "setup_seconds": 0.00563,
+     "seconds": 0.00036,
+     "setup_seconds": 0.0112,
      "status": "pass"
     }
    },
@@ -205,36 +205,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.242,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.506,
-     "setup_seconds": 0.48,
+     "seconds": 1.75,
+     "setup_seconds": 1.28,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.505,
-     "setup_seconds": 0.459,
+     "seconds": 2.32,
+     "setup_seconds": 1.79,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.2,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.488,
-     "setup_seconds": 0.506,
+     "seconds": 1.38,
+     "setup_seconds": 1.61,
      "status": "pass"
     }
    },
@@ -253,36 +253,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 1.05,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00708,
-     "setup_seconds": 0.114,
+     "seconds": 0.0453,
+     "setup_seconds": 1.01,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00737,
-     "setup_seconds": 0.101,
+     "seconds": 0.043,
+     "setup_seconds": 0.53,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.37,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
-     "max_excess": -9.87e-07,
+     "max_excess": -9.94e-07,
      "message": "",
-     "seconds": 0.0075,
-     "setup_seconds": 0.0305,
+     "seconds": 0.0202,
+     "setup_seconds": 0.29,
      "status": "pass"
     }
    },
@@ -301,36 +301,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 1.09,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00507,
-     "setup_seconds": 0.092,
+     "seconds": 0.0603,
+     "setup_seconds": 0.612,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00493,
-     "setup_seconds": 0.0847,
+     "seconds": 0.0295,
+     "setup_seconds": 0.383,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.5,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00673,
-     "setup_seconds": 0.0254,
+     "seconds": 0.0462,
+     "setup_seconds": 0.629,
      "status": "pass"
     }
    },
@@ -397,36 +397,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.046,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000235,
-     "setup_seconds": 0.0109,
+     "seconds": 0.00559,
+     "setup_seconds": 0.0655,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00024,
-     "setup_seconds": 0.00963,
+     "seconds": 0.000577,
+     "setup_seconds": 0.0643,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.187,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000317,
-     "setup_seconds": 0.00611,
+     "seconds": 0.000672,
+     "setup_seconds": 0.0254,
      "status": "pass"
     }
    },
@@ -445,36 +445,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.216,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00453,
-     "setup_seconds": 0.056,
+     "seconds": 0.0137,
+     "setup_seconds": 0.181,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00445,
-     "setup_seconds": 0.0507,
+     "seconds": 0.0158,
+     "setup_seconds": 0.157,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.174,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00417,
-     "setup_seconds": 0.0176,
+     "seconds": 0.00999,
+     "setup_seconds": 0.133,
      "status": "pass"
     }
    },
@@ -493,36 +493,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.655,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00121,
-     "setup_seconds": 0.0809,
+     "seconds": 0.00527,
+     "setup_seconds": 0.425,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00123,
-     "setup_seconds": 0.0706,
+     "seconds": 0.00467,
+     "setup_seconds": 0.194,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.231,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00306,
-     "setup_seconds": 0.021,
+     "seconds": 0.00581,
+     "setup_seconds": 0.206,
      "status": "pass"
     }
    },
@@ -541,36 +541,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0372,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000362,
-     "setup_seconds": 0.0132,
+     "seconds": 0.00139,
+     "setup_seconds": 0.0388,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000374,
-     "setup_seconds": 0.011,
+     "seconds": 0.000919,
+     "setup_seconds": 0.0457,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.113,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000871,
-     "setup_seconds": 0.00379,
+     "seconds": 0.00138,
+     "setup_seconds": 0.0176,
      "status": "pass"
     }
    },
@@ -589,36 +589,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0274,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0763,
-     "setup_seconds": 0.0874,
+     "seconds": 0.204,
+     "setup_seconds": 0.205,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1.01e-06,
      "message": "",
-     "seconds": 0.0773,
-     "setup_seconds": 0.087,
+     "seconds": 0.224,
+     "setup_seconds": 0.21,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0823,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1.01e-06,
      "message": "",
-     "seconds": 0.0798,
-     "setup_seconds": 0.0812,
+     "seconds": 0.188,
+     "setup_seconds": 0.194,
      "status": "pass"
     }
    },
@@ -637,36 +637,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0398,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000238,
-     "setup_seconds": 0.0108,
+     "seconds": 0.000645,
+     "setup_seconds": 0.132,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000232,
-     "setup_seconds": 0.00959,
+     "seconds": 0.000576,
+     "setup_seconds": 0.0478,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.18,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00032,
-     "setup_seconds": 0.00365,
+     "seconds": 0.000669,
+     "setup_seconds": 0.0487,
      "status": "pass"
     }
    },
@@ -685,36 +685,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0366,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000237,
-     "setup_seconds": 0.0165,
+     "seconds": 0.000662,
+     "setup_seconds": 0.0412,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000225,
-     "setup_seconds": 0.0143,
+     "seconds": 0.000556,
+     "setup_seconds": 0.0352,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0893,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000287,
-     "setup_seconds": 0.00342,
+     "seconds": 0.000562,
+     "setup_seconds": 0.0188,
      "status": "pass"
     }
    },
@@ -733,36 +733,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0358,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000416,
-     "setup_seconds": 0.0194,
+     "seconds": 0.00103,
+     "setup_seconds": 0.0474,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000419,
-     "setup_seconds": 0.0177,
+     "seconds": 0.00113,
+     "setup_seconds": 0.0445,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0985,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000563,
-     "setup_seconds": 0.000872,
+     "seconds": 0.0011,
+     "setup_seconds": 0.00166,
      "status": "pass"
     }
    },
@@ -781,36 +781,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0126,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000148,
-     "setup_seconds": 0.00906,
+     "seconds": 0.000423,
+     "setup_seconds": 0.0228,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1.23e-06,
      "message": "",
-     "seconds": 0.00014,
-     "setup_seconds": 0.00799,
+     "seconds": 0.000434,
+     "setup_seconds": 0.0189,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0758,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1.23e-06,
      "message": "",
-     "seconds": 0.000203,
-     "setup_seconds": 0.00231,
+     "seconds": 0.000404,
+     "setup_seconds": 0.0109,
      "status": "pass"
     }
    },
@@ -829,36 +829,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.192,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00118,
-     "setup_seconds": 0.0674,
+     "seconds": 0.00329,
+     "setup_seconds": 0.168,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0012,
-     "setup_seconds": 0.0606,
+     "seconds": 0.0039,
+     "setup_seconds": 0.212,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.269,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00265,
-     "setup_seconds": 0.0177,
+     "seconds": 0.0041,
+     "setup_seconds": 0.111,
      "status": "pass"
     }
    },
@@ -877,36 +877,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0285,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000297,
-     "setup_seconds": 0.00905,
+     "seconds": 0.000829,
+     "setup_seconds": 0.0227,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000286,
-     "setup_seconds": 0.00805,
+     "seconds": 0.000837,
+     "setup_seconds": 0.0455,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.188,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000418,
-     "setup_seconds": 0.00297,
+     "seconds": 0.00351,
+     "setup_seconds": 0.0234,
      "status": "pass"
     }
    },
@@ -925,36 +925,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.00747,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000259,
-     "setup_seconds": 0.00636,
+     "seconds": 0.000597,
+     "setup_seconds": 0.0168,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00025,
-     "setup_seconds": 0.00604,
+     "seconds": 0.000649,
+     "setup_seconds": 0.0148,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0778,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000316,
-     "setup_seconds": 0.00176,
+     "seconds": 0.000645,
+     "setup_seconds": 0.00677,
      "status": "pass"
     }
    },
@@ -973,36 +973,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0107,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000285,
-     "setup_seconds": 0.00687,
+     "seconds": 0.000764,
+     "setup_seconds": 0.0176,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1.02e-06,
      "message": "",
-     "seconds": 0.000274,
-     "setup_seconds": 0.00656,
+     "seconds": 0.000864,
+     "setup_seconds": 0.0197,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0874,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1.02e-06,
      "message": "",
-     "seconds": 0.000376,
-     "setup_seconds": 0.00197,
+     "seconds": 0.000692,
+     "setup_seconds": 0.00828,
      "status": "pass"
     }
    },
@@ -1021,36 +1021,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.194,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00106,
-     "setup_seconds": 0.053,
+     "seconds": 0.00624,
+     "setup_seconds": 0.254,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00117,
-     "setup_seconds": 0.0465,
+     "seconds": 0.0102,
+     "setup_seconds": 0.252,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.311,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00137,
-     "setup_seconds": 0.0168,
+     "seconds": 0.00901,
+     "setup_seconds": 0.308,
      "status": "pass"
     }
    },
@@ -1069,36 +1069,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0761,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000968,
-     "setup_seconds": 0.0387,
+     "seconds": 0.00243,
+     "setup_seconds": 0.125,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000984,
-     "setup_seconds": 0.0339,
+     "seconds": 0.00287,
+     "setup_seconds": 0.081,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.134,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00119,
-     "setup_seconds": 0.0103,
+     "seconds": 0.00242,
+     "setup_seconds": 0.065,
      "status": "pass"
     }
    },
@@ -1117,36 +1117,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0317,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00102,
-     "setup_seconds": 0.0227,
+     "seconds": 0.00249,
+     "setup_seconds": 0.0541,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00101,
-     "setup_seconds": 0.0178,
+     "seconds": 0.00249,
+     "setup_seconds": 0.0432,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0899,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00126,
-     "setup_seconds": 0.00509,
+     "seconds": 0.00208,
+     "setup_seconds": 0.0246,
      "status": "pass"
     }
    },
@@ -1165,36 +1165,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0332,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000394,
-     "setup_seconds": 0.0133,
+     "seconds": 0.00101,
+     "setup_seconds": 0.0332,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000409,
-     "setup_seconds": 0.0124,
+     "seconds": 0.00106,
+     "setup_seconds": 0.0287,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0899,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000862,
-     "setup_seconds": 0.00391,
+     "seconds": 0.00147,
+     "setup_seconds": 0.0171,
      "status": "pass"
     }
    },
@@ -1213,36 +1213,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0237,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00156,
-     "setup_seconds": 0.00876,
+     "seconds": 0.00886,
+     "setup_seconds": 0.0386,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1.11e-06,
      "message": "",
-     "seconds": 0.00168,
-     "setup_seconds": 0.00836,
+     "seconds": 0.00409,
+     "setup_seconds": 0.0201,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.115,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1.11e-06,
      "message": "",
-     "seconds": 0.00197,
-     "setup_seconds": 0.00421,
+     "seconds": 0.00687,
+     "setup_seconds": 0.0244,
      "status": "pass"
     }
    },
@@ -1261,36 +1261,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.315,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00451,
-     "setup_seconds": 0.0911,
+     "seconds": 0.0158,
+     "setup_seconds": 0.226,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0152,
-     "setup_seconds": 0.151,
+     "seconds": 0.0103,
+     "setup_seconds": 0.209,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.308,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00642,
-     "setup_seconds": 0.0278,
+     "seconds": 0.0114,
+     "setup_seconds": 0.277,
      "status": "pass"
     }
    },
@@ -1309,36 +1309,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0523,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000604,
-     "setup_seconds": 0.0292,
+     "seconds": 0.00146,
+     "setup_seconds": 0.057,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000593,
-     "setup_seconds": 0.0139,
+     "seconds": 0.00387,
+     "setup_seconds": 0.1,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.199,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000909,
-     "setup_seconds": 0.00588,
+     "seconds": 0.00163,
+     "setup_seconds": 0.0195,
      "status": "pass"
     }
    },
@@ -1357,36 +1357,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.00807,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000268,
-     "setup_seconds": 0.00632,
+     "seconds": 0.000647,
+     "setup_seconds": 0.0177,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000262,
-     "setup_seconds": 0.00609,
+     "seconds": 0.000961,
+     "setup_seconds": 0.0171,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0732,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000323,
-     "setup_seconds": 0.000605,
+     "seconds": 0.000598,
+     "setup_seconds": 0.000893,
      "status": "pass"
     }
    },
@@ -1405,36 +1405,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.417,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.013,
-     "setup_seconds": 0.0767,
+     "seconds": 0.0592,
+     "setup_seconds": 0.348,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0124,
-     "setup_seconds": 0.0667,
+     "seconds": 0.0344,
+     "setup_seconds": 0.159,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.181,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0121,
-     "setup_seconds": 0.0288,
+     "seconds": 0.0249,
+     "setup_seconds": 0.257,
      "status": "pass"
     }
    },
@@ -1453,36 +1453,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.313,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0036,
-     "setup_seconds": 0.0728,
+     "seconds": 0.009,
+     "setup_seconds": 0.225,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00389,
-     "setup_seconds": 0.0644,
+     "seconds": 0.0219,
+     "setup_seconds": 0.427,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.534,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00555,
-     "setup_seconds": 0.0218,
+     "seconds": 0.0249,
+     "setup_seconds": 0.298,
      "status": "pass"
     }
    },
@@ -1501,36 +1501,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.169,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0013,
-     "setup_seconds": 0.0336,
+     "seconds": 0.00753,
+     "setup_seconds": 0.0972,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00132,
-     "setup_seconds": 0.0286,
+     "seconds": 0.00364,
+     "setup_seconds": 0.0651,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.193,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00126,
-     "setup_seconds": 0.00653,
+     "seconds": 0.00185,
+     "setup_seconds": 0.0283,
      "status": "pass"
     }
    },
@@ -1549,36 +1549,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.103,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00102,
-     "setup_seconds": 0.0212,
+     "seconds": 0.0101,
+     "setup_seconds": 0.226,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00102,
-     "setup_seconds": 0.0194,
+     "seconds": 0.0118,
+     "setup_seconds": 0.185,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.132,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00155,
-     "setup_seconds": 0.00735,
+     "seconds": 0.00288,
+     "setup_seconds": 0.123,
      "status": "pass"
     }
    },
@@ -1597,36 +1597,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.151,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0036,
-     "setup_seconds": 0.0583,
+     "seconds": 0.0201,
+     "setup_seconds": 0.506,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00371,
-     "setup_seconds": 0.0475,
+     "seconds": 0.00807,
+     "setup_seconds": 0.389,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.158,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0044,
-     "setup_seconds": 0.0142,
+     "seconds": 0.00723,
+     "setup_seconds": 0.0993,
      "status": "pass"
     }
    },
@@ -1645,36 +1645,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0108,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000163,
-     "setup_seconds": 0.00531,
+     "seconds": 0.000561,
+     "setup_seconds": 0.0584,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00017,
-     "setup_seconds": 0.00474,
+     "seconds": 0.000527,
+     "setup_seconds": 0.0248,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.179,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000232,
-     "setup_seconds": 0.00136,
+     "seconds": 0.000438,
+     "setup_seconds": 0.0171,
      "status": "pass"
     }
    },
@@ -1693,36 +1693,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.027,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00023,
-     "setup_seconds": 0.0137,
+     "seconds": 0.000677,
+     "setup_seconds": 0.0361,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000246,
-     "setup_seconds": 0.012,
+     "seconds": 0.000666,
+     "setup_seconds": 0.0341,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.137,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000354,
-     "setup_seconds": 0.00359,
+     "seconds": 0.000646,
+     "setup_seconds": 0.0205,
      "status": "pass"
     }
    },
@@ -1741,36 +1741,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0457,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000321,
-     "setup_seconds": 0.0134,
+     "seconds": 0.000693,
+     "setup_seconds": 0.0355,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000338,
-     "setup_seconds": 0.012,
+     "seconds": 0.000679,
+     "setup_seconds": 0.0317,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0843,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000382,
-     "setup_seconds": 0.004,
+     "seconds": 0.000786,
+     "setup_seconds": 0.025,
      "status": "pass"
     }
    },
@@ -1789,36 +1789,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0498,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000496,
-     "setup_seconds": 0.0149,
+     "seconds": 0.0014,
+     "setup_seconds": 0.0886,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000511,
-     "setup_seconds": 0.013,
+     "seconds": 0.00131,
+     "setup_seconds": 0.033,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.081,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000673,
-     "setup_seconds": 0.00358,
+     "seconds": 0.00135,
+     "setup_seconds": 0.0237,
      "status": "pass"
     }
    },
@@ -1836,36 +1836,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0136,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000134,
-     "setup_seconds": 0.0062,
+     "seconds": 0.00046,
+     "setup_seconds": 0.0408,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000142,
-     "setup_seconds": 0.00579,
+     "seconds": 0.000396,
+     "setup_seconds": 0.0155,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0958,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00021,
-     "setup_seconds": 0.00159,
+     "seconds": 0.00039,
+     "setup_seconds": 0.0207,
      "status": "pass"
     }
    },
@@ -1884,36 +1884,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0582,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000917,
-     "setup_seconds": 0.0151,
+     "seconds": 0.00236,
+     "setup_seconds": 0.0378,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000926,
-     "setup_seconds": 0.0131,
+     "seconds": 0.00198,
+     "setup_seconds": 0.0633,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.182,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": 0.00315,
      "message": "dmdt exceeds the tolerance by 0.00315",
-     "seconds": 0.00105,
-     "setup_seconds": 0.0042,
+     "seconds": 0.00211,
+     "setup_seconds": 0.0206,
      "status": "fail"
     }
    },
@@ -1932,36 +1932,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.201,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00435,
-     "setup_seconds": 0.0582,
+     "seconds": 0.0127,
+     "setup_seconds": 0.165,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00442,
-     "setup_seconds": 0.0498,
+     "seconds": 0.0128,
+     "setup_seconds": 0.151,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.231,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00432,
-     "setup_seconds": 0.0182,
+     "seconds": 0.00911,
+     "setup_seconds": 0.116,
      "status": "pass"
     }
    },
@@ -1980,36 +1980,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0918,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000594,
-     "setup_seconds": 0.0306,
+     "seconds": 0.00179,
+     "setup_seconds": 0.0864,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000615,
-     "setup_seconds": 0.0256,
+     "seconds": 0.00162,
+     "setup_seconds": 0.0678,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.12,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000792,
-     "setup_seconds": 0.00514,
+     "seconds": 0.00146,
+     "setup_seconds": 0.045,
      "status": "pass"
     }
    },
@@ -2028,36 +2028,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.14,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000814,
-     "setup_seconds": 0.0318,
+     "seconds": 0.00558,
+     "setup_seconds": 0.0941,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000831,
-     "setup_seconds": 0.0272,
+     "seconds": 0.00242,
+     "setup_seconds": 0.072,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0957,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000928,
-     "setup_seconds": 0.00552,
+     "seconds": 0.00179,
+     "setup_seconds": 0.0345,
      "status": "pass"
     }
    },
@@ -2076,36 +2076,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0389,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000398,
-     "setup_seconds": 0.0109,
+     "seconds": 0.00634,
+     "setup_seconds": 0.114,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0004,
-     "setup_seconds": 0.00801,
+     "seconds": 0.00131,
+     "setup_seconds": 0.0203,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0689,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000485,
-     "setup_seconds": 0.00275,
+     "seconds": 0.00094,
+     "setup_seconds": 0.0115,
      "status": "pass"
     }
    },
@@ -2124,37 +2124,37 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.253,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.304,
-     "setup_seconds": 0.343,
+     "seconds": 0.933,
+     "setup_seconds": 1.09,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.299,
-     "setup_seconds": 0.322,
+     "seconds": 0.85,
+     "setup_seconds": 0.896,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.206,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
-     "max_excess": 5.16e-05,
-     "message": "delta_fCMs exceeds the tolerance by 5.16e-05",
-     "seconds": 0.285,
-     "setup_seconds": 0.319,
-     "status": "fail"
+     "max_excess": -1e-06,
+     "message": "",
+     "seconds": 0.602,
+     "setup_seconds": 0.776,
+     "status": "pass"
     }
    },
    "test_tags": []
@@ -2172,36 +2172,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0165,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 8.9e-05,
-     "setup_seconds": 0.00862,
+     "seconds": 0.000241,
+     "setup_seconds": 0.022,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 8.96e-05,
-     "setup_seconds": 0.00829,
+     "seconds": 0.000259,
+     "setup_seconds": 0.02,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0772,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000349,
-     "setup_seconds": 0.00578,
+     "seconds": 0.000457,
+     "setup_seconds": 0.0147,
      "status": "pass"
     }
    },
@@ -2220,36 +2220,84 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.18,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00432,
-     "setup_seconds": 0.069,
+     "seconds": 0.0134,
+     "setup_seconds": 0.164,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00426,
-     "setup_seconds": 0.0561,
+     "seconds": 0.0131,
+     "setup_seconds": 0.137,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.161,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00742,
-     "setup_seconds": 0.0215,
+     "seconds": 0.0155,
+     "setup_seconds": 0.116,
+     "status": "pass"
+    }
+   },
+   "test_tags": []
+  },
+  "4c4": {
+   "component_tags": [
+    "12 components",
+    "DifferentialEquations",
+    "Units"
+   ],
+   "id": "4c4",
+   "informative": true,
+   "name": "Atrial fibroblast model",
+   "stages": {
+    "cellml2sbml": {
+     "max_excess": null,
+     "message": "",
+     "seconds": 0.0501,
+     "setup_seconds": null,
+     "status": "pass"
+    },
+    "libopencor": {
+     "max_excess": null,
+     "message": "",
+     "seconds": 0.000997,
+     "setup_seconds": 0.0491,
+     "status": "pass"
+    },
+    "roundtrip": {
+     "max_excess": -1e-06,
+     "message": "",
+     "seconds": 0.00102,
+     "setup_seconds": 0.0402,
+     "status": "pass"
+    },
+    "sbml2cellml": {
+     "max_excess": null,
+     "message": "",
+     "seconds": 0.0849,
+     "setup_seconds": null,
+     "status": "pass"
+    },
+    "sbmlsim": {
+     "max_excess": -1e-06,
+     "message": "",
+     "seconds": 0.0017,
+     "setup_seconds": 0.025,
      "status": "pass"
     }
    },
@@ -2268,36 +2316,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0267,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000453,
-     "setup_seconds": 0.0107,
+     "seconds": 0.00122,
+     "setup_seconds": 0.0241,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -0.000201,
      "message": "",
-     "seconds": 0.000452,
-     "setup_seconds": 0.0099,
+     "seconds": 0.00149,
+     "setup_seconds": 0.0267,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0667,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -0.000201,
      "message": "",
-     "seconds": 0.00059,
-     "setup_seconds": 0.00267,
+     "seconds": 0.00107,
+     "setup_seconds": 0.0126,
      "status": "pass"
     }
    },
@@ -2316,36 +2364,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0134,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000446,
-     "setup_seconds": 0.00942,
+     "seconds": 0.00125,
+     "setup_seconds": 0.022,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1.06e-06,
      "message": "",
-     "seconds": 0.000431,
-     "setup_seconds": 0.00819,
+     "seconds": 0.00116,
+     "setup_seconds": 0.0216,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0747,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1.06e-06,
      "message": "",
-     "seconds": 0.000942,
-     "setup_seconds": 0.00292,
+     "seconds": 0.00135,
+     "setup_seconds": 0.0119,
      "status": "pass"
     }
    },
@@ -2364,36 +2412,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.00672,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 6.09e-05,
-     "setup_seconds": 0.0049,
+     "seconds": 0.000226,
+     "setup_seconds": 0.0155,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 7.96e-05,
-     "setup_seconds": 0.00508,
+     "seconds": 0.000204,
+     "setup_seconds": 0.0141,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0627,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000114,
-     "setup_seconds": 0.00146,
+     "seconds": 0.000253,
+     "setup_seconds": 0.00746,
      "status": "pass"
     }
    },
@@ -2412,36 +2460,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0173,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000371,
-     "setup_seconds": 0.0106,
+     "seconds": 0.000948,
+     "setup_seconds": 0.024,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0004,
-     "setup_seconds": 0.00847,
+     "seconds": 0.000988,
+     "setup_seconds": 0.024,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0632,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000394,
-     "setup_seconds": 0.00254,
+     "seconds": 0.00076,
+     "setup_seconds": 0.0115,
      "status": "pass"
     }
    },
@@ -2460,36 +2508,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.011,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 6.48e-05,
-     "setup_seconds": 0.00728,
+     "seconds": 0.000174,
+     "setup_seconds": 0.0178,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 5.95e-05,
-     "setup_seconds": 0.00537,
+     "seconds": 0.000187,
+     "setup_seconds": 0.0139,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0633,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000122,
-     "setup_seconds": 0.00239,
+     "seconds": 0.00021,
+     "setup_seconds": 0.0105,
      "status": "pass"
     }
    },
@@ -2508,34 +2556,34 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.308,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0014,
-     "setup_seconds": 0.0888,
+     "seconds": 0.00457,
+     "setup_seconds": 0.209,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00144,
-     "setup_seconds": 0.0772,
+     "seconds": 0.00474,
+     "setup_seconds": 0.194,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.204,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": null,
-     "message": "SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 4.25 (flag -1): 100000 steps taken before reaching the next output time (the steps of the restarts at the roots of discontinuities, of the returns at roots and of the executions of events close to the last applied root included)",
+     "message": "SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 4.25 (flag -1001): the root finding of the integrator stalled: 100 returns at zeros of root functions in a row did not advance the time past 4.25",
      "seconds": null,
      "setup_seconds": null,
      "status": "fail"
@@ -2604,36 +2652,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.031,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000242,
-     "setup_seconds": 0.014,
+     "seconds": 0.000726,
+     "setup_seconds": 0.0405,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00024,
-     "setup_seconds": 0.0121,
+     "seconds": 0.000791,
+     "setup_seconds": 0.0376,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0835,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000661,
-     "setup_seconds": 0.00589,
+     "seconds": 0.000797,
+     "setup_seconds": 0.0185,
      "status": "pass"
     }
    },
@@ -2652,36 +2700,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.311,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0207,
-     "setup_seconds": 0.154,
+     "seconds": 0.0838,
+     "setup_seconds": 0.639,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0199,
-     "setup_seconds": 0.133,
+     "seconds": 0.0681,
+     "setup_seconds": 0.439,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.223,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0119,
-     "setup_seconds": 0.0263,
+     "seconds": 0.0244,
+     "setup_seconds": 0.175,
      "status": "pass"
     }
    },
@@ -2700,36 +2748,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0164,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000308,
-     "setup_seconds": 0.00789,
+     "seconds": 0.00103,
+     "setup_seconds": 0.0368,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000312,
-     "setup_seconds": 0.00757,
+     "seconds": 0.000951,
+     "setup_seconds": 0.0205,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0834,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000712,
-     "setup_seconds": 0.00608,
+     "seconds": 0.00124,
+     "setup_seconds": 0.0141,
      "status": "pass"
     }
    },
@@ -2748,36 +2796,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.2,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.273,
-     "setup_seconds": 0.333,
+     "seconds": 0.902,
+     "setup_seconds": 1.2,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": 0.00279,
      "message": "beta_K1 exceeds the tolerance by 0.000401; d_infinity exceeds the tolerance by 1.82e-06; tau_f1 exceeds the tolerance by 0.00279; Xr1_inf exceeds the tolerance by 4.81e-05",
-     "seconds": 0.274,
-     "setup_seconds": 0.331,
+     "seconds": 0.933,
+     "setup_seconds": 1.18,
      "status": "fail"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.182,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.357,
-     "setup_seconds": 0.362,
+     "seconds": 0.636,
+     "setup_seconds": 0.994,
      "status": "pass"
     }
    },
@@ -2796,36 +2844,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.558,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.0104,
-     "setup_seconds": 0.161,
+     "seconds": 0.0546,
+     "setup_seconds": 0.49,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0114,
-     "setup_seconds": 0.137,
+     "seconds": 0.0334,
+     "setup_seconds": 0.349,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.33,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.0114,
-     "setup_seconds": 0.0507,
+     "seconds": 0.0275,
+     "setup_seconds": 0.408,
      "status": "pass"
     }
    },
@@ -2844,36 +2892,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0207,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000382,
-     "setup_seconds": 0.0121,
+     "seconds": 0.00422,
+     "setup_seconds": 0.0716,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000376,
-     "setup_seconds": 0.0103,
+     "seconds": 0.00103,
+     "setup_seconds": 0.0272,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0747,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000812,
-     "setup_seconds": 0.00637,
+     "seconds": 0.00123,
+     "setup_seconds": 0.0157,
      "status": "pass"
     }
    },
@@ -2892,34 +2940,34 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.229,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00213,
-     "setup_seconds": 0.0752,
+     "seconds": 0.00655,
+     "setup_seconds": 0.179,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00218,
-     "setup_seconds": 0.0651,
+     "seconds": 0.00631,
+     "setup_seconds": 0.179,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.163,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": null,
-     "message": "SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 0.376 (flag -1): CVode: At t = 0.376, mxstep steps taken before reaching tout.",
+     "message": "SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 0.376 (flag -1001): the root finding of the integrator stalled: 100 returns at zeros of root functions in a row did not advance the time past 0.376",
      "seconds": null,
      "setup_seconds": null,
      "status": "fail"
@@ -2988,36 +3036,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.412,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00715,
-     "setup_seconds": 0.177,
+     "seconds": 0.014,
+     "setup_seconds": 0.642,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00805,
-     "setup_seconds": 0.151,
+     "seconds": 0.0173,
+     "setup_seconds": 0.374,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.339,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00982,
-     "setup_seconds": 0.0485,
+     "seconds": 0.0173,
+     "setup_seconds": 0.449,
      "status": "pass"
     }
    },
@@ -3036,36 +3084,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0325,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.000144,
-     "setup_seconds": 0.0171,
+     "seconds": 0.0004,
+     "setup_seconds": 0.0418,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.000164,
-     "setup_seconds": 0.0142,
+     "seconds": 0.000418,
+     "setup_seconds": 0.0355,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.0936,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": 454.0,
      "message": "V_m exceeds the tolerance by 137; h exceeds the tolerance by 0.838; m exceeds the tolerance by 0.97; p exceeds the tolerance by 0.799; s exceeds the tolerance by 0.63; n exceeds the tolerance by 0.923; i_Lk exceeds the tolerance by 0.961; i_Ks exceeds the tolerance by 5.86; i_Nap exceeds the tolerance by 0.859; i_Naf exceeds the tolerance by 14.5; beta_m exceeds the tolerance by 19.1; alpha_m exceeds the tolerance by 454; beta_h exceeds the tolerance by 12.4; alpha_h exceeds the tolerance by 0.951; beta_p exceeds the tolerance by 0.0483; alpha_p exceeds the tolerance by 2.67; beta_s exceeds the tolerance by 0.00586; alpha_s exceeds the tolerance by 0.3; beta_n exceeds the tolerance by 2.1; alpha_n exceeds the tolerance by 6.09",
-     "seconds": 0.00489,
-     "setup_seconds": 0.0105,
+     "seconds": 0.00987,
+     "setup_seconds": 0.0317,
      "status": "fail"
     }
    },
@@ -3084,36 +3132,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.133,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00101,
-     "setup_seconds": 0.0582,
+     "seconds": 0.00284,
+     "setup_seconds": 0.143,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00108,
-     "setup_seconds": 0.0481,
+     "seconds": 0.00268,
+     "setup_seconds": 0.116,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.173,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00243,
-     "setup_seconds": 0.0138,
+     "seconds": 0.0038,
+     "setup_seconds": 0.0777,
      "status": "pass"
     }
    },
@@ -3132,36 +3180,36 @@
     "cellml2sbml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.447,
      "setup_seconds": null,
      "status": "pass"
     },
     "libopencor": {
      "max_excess": null,
      "message": "",
-     "seconds": 0.00673,
-     "setup_seconds": 0.146,
+     "seconds": 0.0144,
+     "setup_seconds": 0.33,
      "status": "pass"
     },
     "roundtrip": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00677,
-     "setup_seconds": 0.126,
+     "seconds": 0.0153,
+     "setup_seconds": 0.366,
      "status": "pass"
     },
     "sbml2cellml": {
      "max_excess": null,
      "message": "",
-     "seconds": null,
+     "seconds": 0.32,
      "setup_seconds": null,
      "status": "pass"
     },
     "sbmlsim": {
      "max_excess": -1e-06,
      "message": "",
-     "seconds": 0.00762,
-     "setup_seconds": 0.0396,
+     "seconds": 0.0134,
+     "setup_seconds": 0.344,
      "status": "pass"
     }
    },
@@ -3192,10 +3240,9 @@
   "430": "model cannot be analysed",
   "434": "model cannot be analysed",
   "49": "model cannot be analysed",
-  "498": "file missing in the workspace",
+  "498": "model cannot be analysed",
   "4b6": "model cannot be analysed",
   "4c": "model cannot be analysed",
-  "4c4": "file missing in the workspace",
   "4c8": "model cannot be analysed",
   "4e": "model cannot be parsed",
   "4e2": "model cannot be analysed",
@@ -3212,5 +3259,16 @@
   "roundtrip"
  ],
  "suite": "physiome",
- "version": "0.5.0"
+ "version": "0.7.0",
+ "versions": {
+  "Python": "3.14.10",
+  "libcellml": "0.7.2",
+  "libopencor": "2.20261211.0",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "python-libsbml": "5.22.0",
+  "sbmlsim-core": "0.93.0",
+  "sbmlsim-sbml": "0.93.0"
+ }
 }

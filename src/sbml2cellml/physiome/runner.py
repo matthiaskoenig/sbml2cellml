@@ -20,6 +20,7 @@ first to the second, so that every comparison runs on the same columns.
 import logging
 from collections.abc import Callable
 from pathlib import Path
+from time import perf_counter
 
 import pandas as pd
 
@@ -32,6 +33,7 @@ from sbml2cellml.testsuite.results import (
     CaseResult,
     StageResult,
     SuiteResult,
+    benchmark_versions,
 )
 from sbml2cellml.testsuite.runner import error_message, simulate_stage, stage_result
 from sbml2cellml.testsuite.worker import SimulatorWorker, frame
@@ -165,8 +167,9 @@ def run_case(
     # cellml2sbml
     sbml_path = work_dir / f"{case.case.id}.xml"
     try:
+        started = perf_counter()
         convert_cellml2sbml(case.cellml_path, sbml_path=sbml_path, validate=True)
-        stages["cellml2sbml"] = StageResult("pass")
+        stages["cellml2sbml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["cellml2sbml"] = StageResult("fail", error_message(err))
         for stage in ("sbmlsim", "sbml2cellml", "roundtrip"):
@@ -193,8 +196,9 @@ def run_case(
     # sbml2cellml
     roundtrip_path = work_dir / f"{case.case.id}-roundtrip.cellml"
     try:
+        started = perf_counter()
         convert_sbml2cellml(sbml_path, cellml_path=roundtrip_path, validate=True)
-        stages["sbml2cellml"] = StageResult("pass")
+        stages["sbml2cellml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["sbml2cellml"] = StageResult("fail", error_message(err))
         stages["roundtrip"] = StageResult("skip", "sbml2cellml failed")
@@ -243,6 +247,7 @@ def run_physiome(
     result = SuiteResult(
         suite=SUITE_NAME,
         version=__version__,
+        versions=benchmark_versions(),
         skipped=skipped,
         stages=CELLML_STAGES,
     )

@@ -26,6 +26,15 @@ An `sbmlsim` failure means sbmlsim-core cannot simulate the model, it says nothi
 
 ## Timings
 
+**Run environment**  Python 3.14.10, libcellml 0.7.2, libopencor 2.20261211.0, matplotlib 3.11.2, numpy 2.5.5, pandas 3.1.2, python-libsbml 5.22.0, sbml2cellml 0.7.0, sbmlsim-core 0.93.0, sbmlsim-sbml 0.93.0.
+
+Each successful conversion contributes one wall time with the default engine selection, including file reads, metadata handling, validation and writing the output. Both the outward and return conversions count, even if a simulation fails. Failed and skipped conversions are excluded.
+
+| Conversion | Models | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| SBML to CellML | 1053 | 137 ms | 971 ms | 28.2 s |
+| CellML to SBML | 1053 | 39 ms | 319 ms | 39.8 s |
+
 Wall time of the simulations which pass or fail, measured inside the simulator wrapper in the worker process, so it holds no overhead of the harness. The setup is everything a simulator does with the model before it integrates: reading and converting the file, compiling the model and building the instance. Both simulators cache what they compiled, so a model simulated again in the same process needs no setup; every case here is set up once. Both of them run the model once before the run of the result, so that the generation of the code of a model, which libopencor does when it runs the model the first time, is part of the setup.
 
 The two simulators integrate with the same relative tolerance and with an absolute tolerance scaled to the states of their own model (amounts for the SBML model, the variables of the components for the CellML model), so neither of them is given an easier problem.
@@ -35,11 +44,11 @@ The two simulators integrate with the same relative tolerance and with an absolu
 
 | stage | simulator | model | simulations | setup median | integration median | integration p95 | integration slowest | integration total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sbmlsim | sbmlsim-core | SBML model | 1053 | 22 ms | 0.44 ms | 5.5 ms | 1.5 s | 3.2 s |
-| libopencor | libopencor | CellML model | 1042 | 14 ms | 0.36 ms | 6.2 ms | 287 ms | 2.7 s |
-| roundtrip | sbmlsim-core | roundtrip SBML model | 1046 | 5.2 ms | 0.43 ms | 5.6 ms | 1.4 s | 3.2 s |
+| sbmlsim | sbmlsim-core | SBML model | 1053 | 95 ms | 0.84 ms | 14 ms | 2.9 s | 7.1 s |
+| libopencor | libopencor | CellML model | 1042 | 48 ms | 0.95 ms | 22 ms | 761 ms | 8.7 s |
+| roundtrip | sbmlsim-core | roundtrip SBML model | 1046 | 32 ms | 0.87 ms | 16 ms | 3.0 s | 7.3 s |
 
-The two simulators integrate the same dynamics for 940 cases, those whose CellML model reproduces the expected results. libopencor is 1.1 times faster than sbmlsim-core for the median of them and faster for 641; over these cases the medians are 0.39 ms for sbmlsim-core and 0.36 ms for libopencor.
+The two simulators integrate the same dynamics for 940 cases, those whose CellML model reproduces the expected results. libopencor is 1.2 times slower than sbmlsim-core for the median of them and faster for 242; over these cases the medians are 0.77 ms for sbmlsim-core and 0.96 ms for libopencor.
 
 ## Failure reasons
 
@@ -54,7 +63,7 @@ The cases which fail a stage, grouped by their error: errors which differ only i
 ```text
 BIOMD0000000527: SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 10 (flag -4): cvHandleFailure: At t = 10 and h = 2.38e-10, the corrector convergence test failed repeatedly or with |h| = hmin.
 BIOMD0000000659: SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 32.7 (flag -4): cvHandleFailure: At t = 32.7 and h = 1.22e-06, the corrector convergence test failed repeatedly or with |h| = hmin.
-BIOMD0000000723: SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 11.3 (flag -4): cvHandleFailure: At t = 11.3 and h = 4e-11, the corrector convergence test failed repeatedly or with |h| = hmin.
+BIOMD0000000723: SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 11.3 (flag -4): cvHandleFailure: At t = 11.3 and h = 1.09e-11, the corrector convergence test failed repeatedly or with |h| = hmin.
 ```
 
 **2 cases**
@@ -178,7 +187,7 @@ BIOMD0000000825: Resistant_tumor_R exceeds the tolerance by 0.999; Sensitive_tum
 BIOMD0000000828: Glucose_G exceeds the tolerance by 1.56; Drug_D exceeds the tolerance by 0.744; miR_451_M exceeds the tolerance by 3.23; AMPK_A exceeds the tolerance by 3.6; mTOR_R exceeds the tolerance by 2.96; deltaD exceeds the tolerance by 0.525
 BIOMD0000000829: Glucose_G exceeds the tolerance by 1.98; Drug_D exceeds the tolerance by 0.759; miR_451_M exceeds the tolerance by 1.42; AMPK_A exceeds the tolerance by 2.4; mTOR_R exceeds the tolerance by 0.398; deltaD exceeds the tolerance by 1.14; Cdh1 exceeds the tolerance by 0.948; CycB exceeds the tolerance by 0.0708; p55cdc_T exceeds the tolerance by 0.956; mass_s exceeds the tolerance by 0.625; p55cdc_A exceeds the tolerance by 0.88; Plk1 exceeds the tolerance by 0.104
 BIOMD0000000901: Fat_Mass exceeds the tolerance by 9.96; Body_Mass exceeds the tolerance by 9.91; alpha exceeds the tolerance by 4.98; p___Ratio exceeds the tolerance by 0.011; Energy_Expenditure_Rate exceeds the tolerance by 0.49; Psy exceeds the tolerance by 0.0136
-BIOMD0000000918: Myc exceeds the tolerance by 1.36e+04; E2F exceeds the tolerance by 17.6; CycD exceeds the tolerance by 0.24; CycE exceeds the tolerance by 0.00449; Rb exceeds the tolerance by 0.00326; Phosphorylated_Rb exceeds the tolerance by 72.3; Rb_E2F_complex exceeds the tolerance by 124; serum exceeds the tolerance by 2
+BIOMD0000000918: E2F exceeds the tolerance by 17.6; CycD exceeds the tolerance by 0.24; CycE exceeds the tolerance by 0.00449; Rb exceeds the tolerance by 0.00326; Phosphorylated_Rb exceeds the tolerance by 72.6; Rb_E2F_complex exceeds the tolerance by 127; serum exceeds the tolerance by 2
 BIOMD0000000928: solution0 exceeds the tolerance by 0.266; solution1 exceeds the tolerance by 2.41; solution2 exceeds the tolerance by 0.682; solution3 exceeds the tolerance by 0.499
 BIOMD0000000955: Susceptible exceeds the tolerance by 0.866; Infected exceeds the tolerance by 0.162; Diagnosed exceeds the tolerance by 0.131; Ailing exceeds the tolerance by 0.0463; Recognized exceeds the tolerance by 0.341; Threatened exceeds the tolerance by 0.179; Healed exceeds the tolerance by 0.568; Extinct exceeds the tolerance by 0.0846
 BIOMD0000000960: Susceptible exceeds the tolerance by 4.03e+06; Exposed exceeds the tolerance by 4e+05; Infectious exceeds the tolerance by 1.2e+04; Asymptomatic exceeds the tolerance by 1.01e+05; Hospitalized exceeds the tolerance by 3.34e+04; Recovered exceeds the tolerance by 4.03e+06; Deceased exceeds the tolerance by 8.35e+03; Cumulative_Cases exceeds the tolerance by 2.14e+05; l_1 exceeds the tolerance by 0.538; beta_1 exceeds the tolerance by 0.194
@@ -204,7 +213,7 @@ BIOMD0000001043: virus_specific_CTLs exceeds the tolerance by 0.000998
 BIOMD0000000162: PA_D_Cytosol exceeds the tolerance by 241; PABCa_D_Cytosol exceeds the tolerance by 4.75e+03; h_D_ERM exceeds the tolerance by 0.089; PABMg_D_Cytosol exceeds the tolerance by 4.49e+03; CG_D_Cytosol exceeds the tolerance by 8.42e+03; D28kB_D_Cytosol exceeds the tolerance by 2.08e+03; PA_Cytosol exceeds the tolerance by 245; CG_Cytosol exceeds the tolerance by 8.61e+03; PABCa_Cytosol exceeds the tolerance by 4.82e+03; D28k_high_Cytosol exceeds the tolerance by 3.34e+03; D28k_high_D_Cytosol exceeds the tolerance by 3.28e+03; D28kB_high_D_Cytosol exceeds the tolerance by 3.32e+03; CGB_D_Cytosol exceeds the tolerance by 8.47e+03; Ca_D_Cytosol exceeds the tolerance by 24.9; CGB_Cytosol exceeds the tolerance by 8.67e+03; D28k_Cytosol exceeds the tolerance by 2.01e+03; D28kB_high_Cytosol exceeds the tolerance by 3.37e+03; PABMg_Cytosol exceeds the tolerance by 4.55e+03; D28k_D_Cytosol exceeds the tolerance by 2.03e+03; Ca_Cytosol exceeds the tolerance by 25.5; h_ERM exceeds the tolerance by 0.0999; D28kB_Cytosol exceeds the tolerance by 2.15e+03
 BIOMD0000000435: species_1 exceeds the tolerance by 0.823; species_2 exceeds the tolerance by 0.0496; species_3 exceeds the tolerance by 0.147
 BIOMD0000000474: Akt_P2 exceeds the tolerance by 0.000128; PKC_P exceeds the tolerance by 5.77e-05; AS160_P exceeds the tolerance by 0.271; cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.00966; nucleus_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.0149; dnabound_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.126; cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.000334; nucleus_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.000769; dnabound_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.0091; cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.000178; nucleus_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.00206; dnabound_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.00475; cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 5.12e-06; nucleus_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 8.85e-05; dnabound_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 0.000301; cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 7.39e-06; nucleus_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 8.64e-07; dnabound_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 9.35e-05; cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb1 exceeds the tolerance by 2.34e-07; dnabound_Foxo1_Pa1_Pd1_Pe0_pUb1 exceeds the tolerance by 1.74e-05; dnabound_Foxo1_Pa1_Pd1_Pe1_pUb0 exceeds the tolerance by 2.42e-06; Foxo1_Pa1_tot exceeds the tolerance by 0.023
-BIOMD0000000589: vAPX exceeds the tolerance by 6.22e-07
+BIOMD0000000589: vAPX exceeds the tolerance by 3e-07
 BIOMD0000000879: N exceeds the tolerance by 1.63e+10; I exceeds the tolerance by 5.64e+07; Q exceeds the tolerance by 22.1
 ```
 
@@ -230,7 +239,7 @@ BIOMD0000000541: SimulationFailure: libopencor: SimulationError: run: Task | CVO
 
 ```text
 BIOMD0000000474: Akt_P2 exceeds the tolerance by 0.000128; PKC_P exceeds the tolerance by 5.77e-05; AS160_P exceeds the tolerance by 0.271; cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.00966; nucleus_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.0149; dnabound_Foxo1_Pa1_Pd0_Pe0_pUb0 exceeds the tolerance by 0.126; cytoplasm_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.000334; nucleus_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.000769; dnabound_Foxo1_Pa1_Pd0_Pe0_pUb1 exceeds the tolerance by 0.0091; cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.000178; nucleus_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.00206; dnabound_Foxo1_Pa1_Pd0_Pe1_pUb0 exceeds the tolerance by 0.00475; cytoplasm_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 5.12e-06; nucleus_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 8.85e-05; dnabound_Foxo1_Pa1_Pd0_Pe1_pUb1 exceeds the tolerance by 0.000301; cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 7.39e-06; nucleus_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 8.64e-07; dnabound_Foxo1_Pa1_Pd1_Pe0_pUb0 exceeds the tolerance by 9.35e-05; cytoplasm_Foxo1_Pa1_Pd1_Pe0_pUb1 exceeds the tolerance by 2.34e-07; dnabound_Foxo1_Pa1_Pd1_Pe0_pUb1 exceeds the tolerance by 1.74e-05; dnabound_Foxo1_Pa1_Pd1_Pe1_pUb0 exceeds the tolerance by 2.42e-06; Foxo1_Pa1_tot exceeds the tolerance by 0.023
-BIOMD0000000918: Myc exceeds the tolerance by 1.22e+16; E2F exceeds the tolerance by 3.08; CycD exceeds the tolerance by 0.02; CycE exceeds the tolerance by 0.00103; Rb exceeds the tolerance by 0.000775; Phosphorylated_Rb exceeds the tolerance by 4.31
+BIOMD0000000512: MD exceeds the tolerance by 1.91e-07
 ```
 
 ## Skipped cases
@@ -755,7 +764,7 @@ BIOMD0000000918: Myc exceeds the tolerance by 1.22e+16; E2F exceeds the toleranc
 | BIOMD0000000509 | Barrack2014 - Calcium/cell cycle coupling - Rs dependent ATP release | AssignmentRules, RateRules | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000510 | Kerkhoven2013 - Glycolysis and Pentose Phosphate Pathway in T.brucei - MODEL C (with glucosomal ribokinase) | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000511 | Kerkhoven2013 - Glycolysis and Pentose Phosphate Pathway in T.brucei - MODEL D (with ATP:ADP antiporter) | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
-| BIOMD0000000512 | Benson2014 - FAAH inhibitors for the treatment of osteoarthritic pain | Reactions, AssignmentRules | pass | pass | pass | pass | pass | yes |
+| BIOMD0000000512 | Benson2014 - FAAH inhibitors for the treatment of osteoarthritic pain | Reactions, AssignmentRules | pass | pass | pass | pass | fail | yes |
 | BIOMD0000000513 | Kerkhoven2013 - Glycolysis in T.brucei - MODEL A | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000514 | Kerkhoven2013 - Glycolysis and Pentose Phosphate Pathway in T.brucei - MODEL B | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000515 | Kerkhoven2013 - Glycolysis and Pentose Phosphate Pathway in T.brucei - MODEL C in fructose medium (with glucosomal ribokinase) | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
@@ -1156,7 +1165,7 @@ BIOMD0000000918: Myc exceeds the tolerance by 1.22e+16; E2F exceeds the toleranc
 | BIOMD0000000915 | Sun2018 - Instantaneous mutation rate in cancer initiation and progression | Reactions, AssignmentRules | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000916 | Kraan199_Kinetics of Cortisol Metabolism and Excretion. | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000917 | Phillips2007_AscendingArousalSystem_SleepWakeDynamics | Reactions, FunctionDefinitions, AssignmentRules | pass | pass | pass | pass | pass | yes |
-| BIOMD0000000918 | Schwarz2018-Cdk Activity Threshold Determines Passage through the Restriction Point | Reactions, Events, FunctionDefinitions | pass | pass | fail | pass | fail | yes |
+| BIOMD0000000918 | Schwarz2018-Cdk Activity Threshold Determines Passage through the Restriction Point | Reactions, Events, FunctionDefinitions | pass | pass | fail | pass | pass | yes |
 | BIOMD0000000919 | Ledzewicz2013 - On optimal chemotherapy with a strongly targeted agent for a model of tumor immune system interactions with generalized logistic growth | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000920 | Jarrett2015 - Modelling the interaction between immune response, bacterial dynamics and inflammatory damage | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |
 | BIOMD0000000921 | Khajanchi2017 - Uniform Persistence and Global Stability for a Brain Tumor and Immune System Interaction | Reactions, FunctionDefinitions | pass | pass | pass | pass | pass | yes |

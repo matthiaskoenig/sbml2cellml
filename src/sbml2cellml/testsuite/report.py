@@ -13,6 +13,7 @@ from sbml2cellml.testsuite.figure import (
     write_timing_figures,
 )
 from sbml2cellml.testsuite.results import (
+    CONVERSIONS,
     CaseResult,
     SuiteResult,
     cellml_first,
@@ -159,7 +160,7 @@ def timings_figure(figure: str) -> str:
     return str(path.with_name(f"{path.stem}_timings{path.suffix}"))
 
 
-def _quantile(values: list[float], fraction: float) -> float:
+def quantile(values: list[float], fraction: float) -> float:
     """Value at a fraction of the sorted values, the nearest rank.
 
     Args:
@@ -172,6 +173,32 @@ def _quantile(values: list[float], fraction: float) -> float:
     ordered = sorted(values)
     index = min(len(ordered) - 1, round(fraction * (len(ordered) - 1)))
     return ordered[index]
+
+
+def conversion_lines(results: list[tuple[str, SuiteResult]]) -> list[str]:
+    """Summarize conversion times with the same population as the histograms."""
+    rows = []
+    for label, result in results:
+        for stage, direction in CONVERSIONS.items():
+            times = result.conversion_seconds(stage)
+            if times:
+                rows.append(
+                    f"| {label}{direction} | {len(times)} | {duration_text(median(times))} | "
+                    f"{duration_text(quantile(times, 0.95))} | {duration_text(max(times))} |"
+                )
+    if not rows:
+        return []
+    return [
+        "Each successful conversion contributes one wall time with the default "
+        "engine selection, including file reads, metadata handling, validation "
+        "and writing the output. Both the outward and return conversions count, "
+        "even if a simulation fails. Failed and skipped conversions are excluded.",
+        "",
+        "| Conversion | Models | Median | p95 | Maximum |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        *rows,
+        "",
+    ]
 
 
 def timing_lines(result: SuiteResult, figure: str | None = None) -> list[str]:
@@ -192,6 +219,9 @@ def timing_lines(result: SuiteResult, figure: str | None = None) -> list[str]:
     lines = [
         f"## {TIMINGS_HEADING}",
         "",
+        f"**Run environment**  {result.version_text()}.",
+        "",
+        *conversion_lines([("", result)]),
         "Wall time of the simulations which pass or fail, measured inside "
         "the simulator wrapper in the worker process, so it holds no "
         "overhead of the harness. The setup is everything a simulator does "
@@ -232,7 +262,7 @@ def timing_lines(result: SuiteResult, figure: str | None = None) -> list[str]:
             f"| {stage} | {simulator} | {model} | {len(seconds)} | "
             f"{duration_text(median(setup)) if setup else '-'} | "
             f"{duration_text(median(seconds))} | "
-            f"{duration_text(_quantile(seconds, 0.95))} | "
+            f"{duration_text(quantile(seconds, 0.95))} | "
             f"{duration_text(max(seconds))} | "
             f"{duration_text(sum(seconds))} |"
         )

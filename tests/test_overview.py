@@ -14,6 +14,7 @@ from sbml2cellml.overview.checks import (
 )
 from sbml2cellml.overview.cli import main
 from sbml2cellml.overview.report import (
+    CONVERSION_FIGURE,
     FIGURES,
     MEDIANS_FIGURE,
     render_benchmarks,
@@ -240,6 +241,31 @@ def test_render_benchmarks_without_a_timed_model() -> None:
     text = render_benchmarks([Run(check=runs()[0].check, result=result)])
     assert "## Integration" in text
     assert "| [BioModels](biomodels.md) |" not in text
+
+
+def test_conversion_histograms_use_successful_calls_and_saved_versions(
+    tmp_path: Path,
+) -> None:
+    checks = runs()
+    bio, physiome = (run.result for run in checks)
+    bio.versions = {"libcellml": "0.7.2"}
+    physiome.versions = {"libcellml": "0.7.1"}
+    first, second = bio.cases.values()
+    first.stages["sbml2cellml"].seconds = 0.001
+    second.stages["sbml2cellml"].seconds = 0.003  # simulation failed
+    first.stages["cellml2sbml"] = StageResult("fail", seconds=2.0)
+    physiome.cases["105"].stages["cellml2sbml"].seconds = 0.005
+    page = tmp_path / "benchmarks.md"
+    write_benchmarks(checks, page)
+    text = page.read_text()
+    assert "SBML to CellML | 2 | 2.0 ms | 3.0 ms | 3.0 ms |" in text
+    assert "CellML to SBML | 1 | 5.0 ms" in text
+    assert "BioModels](biomodels.md) · CellML to SBML" not in text
+    assert "**BioModels**  libcellml 0.7.2" in text
+    assert "**Physiome**  libcellml 0.7.1" in text
+    for path in (tmp_path / CONVERSION_FIGURE, dark_path(tmp_path / CONVERSION_FIGURE)):
+        assert path.is_file() and path.name in text
+    assert CONVERSION_FIGURE not in render_benchmarks(runs())
 
 
 def test_write_benchmarks_writes_both_figures(tmp_path: Path) -> None:

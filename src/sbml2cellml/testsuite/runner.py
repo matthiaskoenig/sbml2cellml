@@ -12,6 +12,7 @@ import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import libsbml
@@ -29,7 +30,13 @@ from sbml2cellml.testsuite.compare import (
     species_quantities,
     strip_brackets,
 )
-from sbml2cellml.testsuite.results import STAGES, CaseResult, StageResult, SuiteResult
+from sbml2cellml.testsuite.results import (
+    STAGES,
+    CaseResult,
+    StageResult,
+    SuiteResult,
+    benchmark_versions,
+)
 from sbml2cellml.testsuite.worker import SimulationFailure, SimulatorWorker, frame
 
 logger = logging.getLogger(__name__)
@@ -256,8 +263,9 @@ def run_case(
     # sbml2cellml
     cellml_path = work_dir / f"{case.id}.cellml"
     try:
+        started = perf_counter()
         convert_sbml2cellml(case.sbml_path, cellml_path=cellml_path, validate=True)
-        stages["sbml2cellml"] = StageResult("pass")
+        stages["sbml2cellml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["sbml2cellml"] = StageResult("fail", error_message(err))
         for stage in ("libopencor", "cellml2sbml", "roundtrip"):
@@ -285,8 +293,9 @@ def run_case(
     # cellml2sbml
     roundtrip_path = work_dir / f"{case.id}-roundtrip.xml"
     try:
+        started = perf_counter()
         convert_cellml2sbml(cellml_path, sbml_path=roundtrip_path, validate=True)
-        stages["cellml2sbml"] = StageResult("pass")
+        stages["cellml2sbml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["cellml2sbml"] = StageResult("fail", error_message(err))
         stages["roundtrip"] = StageResult("skip", "cellml2sbml failed")
@@ -338,7 +347,9 @@ def run_suite(
     """
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
-    result = SuiteResult(suite=SUITE_VERSION, version=__version__)
+    result = SuiteResult(
+        suite=SUITE_VERSION, version=__version__, versions=benchmark_versions()
+    )
     runnable = []
     for case in cases:
         reason = skip_reason(case)

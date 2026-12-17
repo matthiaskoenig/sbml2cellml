@@ -71,3 +71,19 @@ def text(node: libsbml.ASTNode) -> str:
     """The formula in the syntax of libsbml, for logs and messages only."""
     formula: str = libsbml.formulaToL3String(node)
     return formula
+
+
+def collect_names(
+    node: libsbml.ASTNode | None, node_type: int, names: set[str]
+) -> None:
+    """Collect the names of the nodes of a type in a formula.
+
+    E.g. the functions it calls (`AST_FUNCTION`) or the ids it uses
+    (`AST_NAME`).
+    """
+    if node is None:
+        return
+    if node.getType() == node_type:
+        names.add(node.getName())
+    for k in range(node.getNumChildren()):
+        collect_names(node.getChild(k), node_type, names)
