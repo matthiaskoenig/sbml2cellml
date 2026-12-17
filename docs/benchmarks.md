@@ -11,6 +11,11 @@ We measure conversion in both directions and compare simulation times. [libopenc
 
 ## Conversion times
 
+![Conversion time boxplots by collection and direction](images/benchmarks_conversion_boxes.svg#only-light)
+![Conversion time boxplots by collection and direction](images/benchmarks_conversion_boxes_dark.svg#only-dark)
+
+Boxes show the middle 50% of successful conversions. The line marks the median. Whiskers extend to observations within the 5th and 95th percentiles. Dots show the remaining observations.
+
 ![Histograms of SBML to CellML and CellML to SBML conversion times](images/benchmarks_conversion.svg#only-light)
 ![Histograms of SBML to CellML and CellML to SBML conversion times](images/benchmarks_conversion_dark.svg#only-dark)
 

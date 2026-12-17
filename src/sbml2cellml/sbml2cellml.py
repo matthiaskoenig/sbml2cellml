@@ -140,7 +140,9 @@ def convert_sbml2cellml(
                 if flattened is not None
                 else sbml_path.read_text(encoding="utf-8")
             )
-            model, elements = _convert_with_rust(text, mid, model_sbml)
+            model, elements = _convert_with_rust(
+                text, mid, model_sbml if metadata and cellml_path is not None else None
+            )
         except rust.RustError as err:
             if engine == "rust":
                 raise SBML2CellMLConversionError(
@@ -173,7 +175,7 @@ def convert_sbml2cellml(
 
 
 def _convert_with_rust(
-    text: str, mid: str, model_sbml: libsbml.Model
+    text: str, mid: str, model_sbml: libsbml.Model | None
 ) -> tuple[libcellml.Model, dict[str, libsbml.SBase]]:
     """Convert an SBML document with the rust converter.
 
@@ -187,7 +189,7 @@ def _convert_with_rust(
     Args:
         text: the SBML document, flattened.
         mid: the name of the CellML model.
-        model_sbml: the model of the document, for the metadata.
+        model_sbml: the source of metadata, or `None` if no RDF is written.
 
     Returns:
         The model, parsed from the CellML text the rust converter writes,
@@ -203,6 +205,8 @@ def _convert_with_rust(
     model = cellml.parse_model(cellml_text, f"model '{mid}' of the rust engine")
     _set_ids(model)
     logger.info("Converted the model '%s' with the rust engine", mid)
+    if model_sbml is None:
+        return model, {}
     return model, _rust_elements(model_sbml, model, origins)
 
 

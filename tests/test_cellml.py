@@ -95,3 +95,15 @@ def test_validate_invalid_model_has_errors() -> None:
     description = format_issue(errors(issues)[0])
     assert description.startswith("[ERROR]")
     assert "'x'" in description or "x" in description
+
+
+def test_analyser_reports_validator_errors_once() -> None:
+    """A validation error must survive analysis without a duplicate pass."""
+    model = invalid_model()
+    validator = libcellml.Validator()
+    validator.validateModel(model)
+    messages = [validator.issue(i).description() for i in range(validator.issueCount())]
+    assert messages
+    issues = [issue.description() for issue in validate_model(model)]
+    for message in set(messages):
+        assert issues.count(message) == messages.count(message)

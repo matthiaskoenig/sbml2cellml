@@ -14,6 +14,7 @@ from sbml2cellml.overview.checks import (
 )
 from sbml2cellml.overview.cli import main
 from sbml2cellml.overview.report import (
+    CONVERSION_BOXES,
     CONVERSION_FIGURE,
     FIGURES,
     MEDIANS_FIGURE,
@@ -263,9 +264,10 @@ def test_conversion_histograms_use_successful_calls_and_saved_versions(
     assert "BioModels](biomodels.md) · CellML to SBML" not in text
     assert "**BioModels**  libcellml 0.7.2" in text
     assert "**Physiome**  libcellml 0.7.1" in text
-    for path in (tmp_path / CONVERSION_FIGURE, dark_path(tmp_path / CONVERSION_FIGURE)):
-        assert path.is_file() and path.name in text
-    assert CONVERSION_FIGURE not in render_benchmarks(runs())
+    for figure in (CONVERSION_FIGURE, CONVERSION_BOXES):
+        for path in (tmp_path / figure, dark_path(tmp_path / figure)):
+            assert path.is_file() and path.name in text
+        assert figure not in render_benchmarks(runs())
 
 
 def test_write_benchmarks_writes_both_figures(tmp_path: Path) -> None:

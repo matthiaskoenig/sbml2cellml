@@ -66,6 +66,9 @@ NAMESPACES = {
     "bqmodel": "http://biomodels.net/model-qualifiers/",
     "sbml2cellml": SBML2CELLML_NS,
 }
+_ANNOTATION_NAMESPACES = " ".join(
+    f'xmlns:{prefix}="{uri}"' for prefix, uri in NAMESPACES.items()
+)
 for _prefix, _uri in NAMESPACES.items():
     ET.register_namespace(_prefix, _uri)
 # the mathematics of a delay or a priority is written without a prefix, as
@@ -434,8 +437,8 @@ def read_metadata(path: Path, cellml_name: str) -> dict[str, Record]:
                 notes = "\n".join(_serialize(note, XHTML_NS) for note in child)
             elif child.tag == f"{{{SBML2CELLML_NS}}}event":
                 event = _event_of(child)
-            elif not sbo and not terms and _sbo_term(child):
-                sbo = _sbo_term(child)
+            elif not sbo and not terms and (term := _sbo_term(child)):
+                sbo = term
                 is_model = child.tag.startswith(f"{{{NAMESPACES['bqmodel']}}}")
             else:
                 terms.append(_serialize(child))
@@ -484,12 +487,9 @@ def apply_metadata(element: libsbml.SBase, record: Record, metaid: str) -> None:
     if record.notes:
         statuses["notes"] = element.setNotes(f"<notes>{record.notes}</notes>")
     if record.terms:
-        declarations = " ".join(
-            f'xmlns:{prefix}="{uri}"' for prefix, uri in NAMESPACES.items()
-        )
         element.setMetaId(metaid)
         statuses["annotation"] = element.setAnnotation(
-            f"<annotation><rdf:RDF {declarations}>"
+            f"<annotation><rdf:RDF {_ANNOTATION_NAMESPACES}>"
             f'<rdf:Description rdf:about="#{metaid}">{record.terms}'
             "</rdf:Description></rdf:RDF></annotation>"
         )

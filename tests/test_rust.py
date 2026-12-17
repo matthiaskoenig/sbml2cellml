@@ -341,3 +341,30 @@ def test_both_engines_keep_the_attributes_of_an_event(tmp_path: Path) -> None:
         )
     assert found["rust"] == found["python"]
     assert found["rust"] == ("e1", "2", "3 * 2", False, False, False)
+
+
+def test_flat_conversion_avoids_a_second_parse(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A document without an import element needs only the converter's parse."""
+
+    def unexpected_probe(text: str) -> bool:
+        pytest.fail("unexpected additional CellML parse")
+
+    monkeypatch.setattr(rust, "has_imports", unexpected_probe)
+    doc = convert_cellml2sbml(TEST_MODEL_PATH, engine="rust")
+    assert doc.getModel().getId() == "test_model"
+
+
+def test_imported_conversion_reads_root_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Version detection and flattening share the text read by the converter."""
+    path = DATA_DIR / "import_parent.cellml"
+    read = Path.read_text
+    reads = []
+
+    def track(source: Path, encoding: str | None = None) -> str:
+        if source == path:
+            reads.append(source)
+        return read(source, encoding=encoding)
+
+    monkeypatch.setattr(Path, "read_text", track)
+    convert_cellml2sbml(path, engine="rust")
+    assert reads == [path]
