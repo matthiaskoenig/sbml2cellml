@@ -84,7 +84,8 @@ def _columns(columns: list[str], selections: list[str]) -> list[str]:
         SimulationError: if the result has no column of a selection.
     """
     first = columns[0]
-    missing = [name for name in selections if name not in columns]
+    available = set(columns)
+    missing = [name for name in selections if name not in available]
     if missing:
         raise SimulationError(
             "result: the model has no variable " + ", ".join(f"'{m}'" for m in missing)
@@ -132,38 +133,52 @@ def _state_scale(instance: Any) -> float:
     return min(nonzero) if nonzero else 1.0
 
 
-def _result_names(task: Any, steady_state: bool) -> list[str]:
-    """Names of the columns of a result, in the order the task lists them.
+def _result_frame(
+    task: Any,
+    times: np.ndarray | None,
+    selections: list[str] | None,
+    units: dict[str, str] | None,
+) -> pd.DataFrame:
+    """Copy only requested columns from the task into one owned array.
 
-    The `component/variable` name of libopencor becomes the name of the
-    variable, which is what a model of one component needs; a name which
-    more than one variable of the model has keeps its component, so that
-    the variables of a model of many components stay apart.
-
-    Args:
-        task: the task of the instance.
-        steady_state: whether the first column is the time points of a
-            steady state instead of the variable of integration.
-
-    Returns:
-        The names: the variable of integration (or the time points of a
-        steady state) first, then the states, the algebraic variables, the
-        constants and the computed constants.
+    Resolve name collisions across the whole model before filtering. The
+    time column comes first, even for an empty selection. A steady state
+    has a supplied grid and one value per variable.
     """
-    full = [STEADY_STATE_TIME if steady_state else task.voi_name]
-    full += [task.state_name(k) for k in range(task.state_count)]
-    full += [
-        task.algebraic_variable_name(k) for k in range(task.algebraic_variable_count)
+    full = [STEADY_STATE_TIME if times is not None else task.voi_name]
+    readers = []
+    for kind in ("state", "algebraic_variable", "constant", "computed_constant"):
+        name_of = getattr(task, f"{kind}_name")
+        read = getattr(task, kind)
+        unit_of = getattr(task, f"{kind}_unit") if units is not None else None
+        for k in range(getattr(task, f"{kind}_count")):
+            full.append(name_of(k))
+            readers.append((read, unit_of, k, kind.endswith("constant")))
+    short = [_variable_name(name) for name in full]
+    counts = Counter(short)
+    names = [
+        name if counts[key] > 1 else key for name, key in zip(full, short, strict=True)
     ]
-    full += [task.constant_name(k) for k in range(task.constant_count)]
-    full += [
-        task.computed_constant_name(k) for k in range(task.computed_constant_count)
-    ]
-    counts = Counter(_variable_name(name) for name in full)
-    return [
-        name if counts[_variable_name(name)] > 1 else _variable_name(name)
-        for name in full
-    ]
+    if len(set(names)) != len(names):
+        duplicate = next(name for name, count in Counter(names).items() if count > 1)
+        raise SimulationError(f"result: the name '{duplicate}' occurs twice")
+    columns = names if selections is None else _columns(names, selections)
+    lookup = dict(zip(names[1:], readers, strict=True))
+    grid = task.voi if times is None else times
+    # Copy each zero-copy view while the instance still owns its storage.
+    values = np.empty((len(grid), len(columns)), order="F")
+    values[:, 0] = grid
+    if units is not None:
+        units.clear()
+        units[columns[0]] = task.voi_unit if times is None else ""
+    for index, name in enumerate(columns[1:], 1):
+        read, unit_of, k, constant = lookup[name]
+        data = read(k)
+        values[:, index] = _scalar(data) if constant or times is not None else data
+        if units is not None:
+            assert unit_of is not None
+            units[name] = unit_of(k)
+    return pd.DataFrame(values, columns=columns, copy=False)
 
 
 def run_timecourse(
@@ -217,9 +232,9 @@ def run_timecourse(
             measurement of the integration alone needs it.
         units: filled with the units of every column when a dictionary is
             given, by the name of the column.
-        timings: filled with the wall time of the phases when given:
-            `setup` is everything but the integration of the result,
-            `simulate` the integration.
+        timings: wall times in seconds. `setup` includes the optional warmup.
+            `simulate` covers instantiation, the run and issue checks.
+            `collect` covers result extraction, the frame and requested units.
 
     Returns:
         The timecourse with the variable of integration in the first column
@@ -302,59 +317,15 @@ def run_timecourse(
         instance = run()
         simulated = time.perf_counter()
 
-    task = instance.tasks[0]
-    data: dict[str, Any] = {}
-    column_units: dict[str, str] = {}
-    rows = steps + 1 if steady_state else len(task.voi)
-    names = _result_names(task, steady_state)
-
-    def add(key: int, values: Any, unit: str) -> None:
-        name = names[key]
-        if name in data:
-            raise SimulationError(f"result: the name '{name}' occurs twice")
-        data[name] = values
-        column_units[name] = unit
-
-    if steady_state:
-        # one value per variable, repeated at the requested time points
-        add(0, np.linspace(start, end, rows), "")
-    else:
-        add(0, task.voi, task.voi_unit)
-    index = 1
-    for k in range(task.state_count):
-        add(index, task.state(k), task.state_unit(k))
-        index += 1
-    for k in range(task.algebraic_variable_count):
-        values = task.algebraic_variable(k)
-        add(
-            index,
-            [_scalar(values)] * rows if steady_state else values,
-            task.algebraic_variable_unit(k),
-        )
-        index += 1
-    for k in range(task.constant_count):
-        add(index, [_scalar(task.constant(k))] * rows, task.constant_unit(k))
-        index += 1
-    for k in range(task.computed_constant_count):
-        add(
-            index,
-            [_scalar(task.computed_constant(k))] * rows,
-            task.computed_constant_unit(k),
-        )
-        index += 1
-
-    frame = pd.DataFrame(data)
-    if selections is not None:
-        frame = frame[_columns(list(frame.columns), selections)]
-    if units is not None:
-        units.clear()
-        units.update({name: column_units[name] for name in frame.columns})
+    times = np.linspace(start, end, steps + 1) if steady_state else None
+    frame = _result_frame(instance.tasks[0], times, selections, units)
     logger.info(
         "Simulated '%s': %d rows, %d columns", source, steps + 1, len(frame.columns)
     )
     if timings is not None:
         timings["setup"] = started - entered
         timings["simulate"] = simulated - started
+        timings["collect"] = time.perf_counter() - simulated
     return frame
 
 

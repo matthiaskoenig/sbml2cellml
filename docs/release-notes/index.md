@@ -2,6 +2,12 @@
 
 The releases of `sbml2cellml`, newest first. Every release is available from [pypi](https://pypi.org/project/sbml2cellml/#history) and as [GitHub release](https://github.com/matthiaskoenig/sbml2cellml/releases).
 
+## Unreleased
+
+- Simulation workers transfer numeric arrays. The OpenCOR adapter reads only requested columns and skips unused units. Both adapters report Python result collection in `timings["collect"]`.
+
+## Published
+
 | version | date | content |
 | --- | --- | --- |
 | [0.7.0](0.7.0.md) | 2026-12-17 | Conversion time histograms, refreshed benchmarks and Python 3.12 through 3.15 |

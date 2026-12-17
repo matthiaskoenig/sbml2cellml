@@ -1,8 +1,9 @@
 """Simulator functions run inside a `SimulatorWorker`.
 
 Every function imports its simulator lazily, so a worker process loads only
-the simulator it is used for. Results are plain dictionaries (`columns`,
-`rows`, `setup_seconds`, `seconds`) so they can be sent between processes.
+the simulator it is used for. The worker sends a NumPy matrix
+as `rows` to avoid boxing every element before interprocess transfer.
+`collect_seconds` measures result collection before the transfer.
 The wall times are measured inside the simulator wrapper in the worker
 process, so they hold no overhead of the harness: `setup_seconds` is
 everything a simulator does with the model before it integrates (reading
@@ -50,7 +51,7 @@ def simulate_sbml(
 
     Returns:
         `columns` (the selections with `time` first), `rows`,
-        `setup_seconds` and `seconds`.
+        `setup_seconds`, `seconds` and `collect_seconds`.
     """
     from sbml2cellml.sbmlsim import run_timecourse
 
@@ -70,9 +71,10 @@ def simulate_sbml(
     )
     return {
         "columns": list(df.columns),
-        "rows": df.to_numpy().tolist(),
+        "rows": df.to_numpy(),
         "setup_seconds": timings["setup"],
         "seconds": timings["simulate"],
+        "collect_seconds": timings["collect"],
     }
 
 
@@ -84,11 +86,13 @@ def simulate_cellml(
     relative_tolerance: float | None = None,
     absolute_tolerance: float | None = None,
     maximum_number_of_steps: int | None = None,
+    selections: list[str] | None = None,
 ) -> dict[str, Any]:
     """Uniform timecourse of a CellML model with libopencor.
 
     Args:
         cellml_path: path of the CellML file.
+        selections: variables to return after time, all when omitted.
         start: start time.
         end: end time.
         steps: number of intervals.
@@ -100,14 +104,15 @@ def simulate_cellml(
             two time points, the default of `run_timecourse` when `None`.
 
     Returns:
-        `columns` (`time` first, then every variable), `rows`,
-        `setup_seconds` and `seconds`.
+        `columns` (`time` first, then the selected variables), `rows`,
+        `setup_seconds`, `seconds` and `collect_seconds`.
     """
     from sbml2cellml.simulate import run_timecourse
 
     timings: dict[str, float] = {}
     df = run_timecourse(
         Path(cellml_path),
+        selections=selections,
         start=start,
         end=end,
         steps=steps,
@@ -119,9 +124,10 @@ def simulate_cellml(
     )
     return {
         "columns": list(df.columns),
-        "rows": df.to_numpy().tolist(),
+        "rows": df.to_numpy(),
         "setup_seconds": timings["setup"],
         "seconds": timings["simulate"],
+        "collect_seconds": timings["collect"],
     }
 
 
