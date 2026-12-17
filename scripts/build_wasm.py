@@ -54,6 +54,8 @@ def build() -> None:
         "cargo",
         "build",
         "--locked",
+        "--target-dir",
+        str(TARGET_DIR),
         "--profile",
         PROFILE,
         "--target",

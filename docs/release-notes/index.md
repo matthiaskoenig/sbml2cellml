@@ -2,17 +2,11 @@
 
 The releases of `sbml2cellml`, newest first. Every release is available from [pypi](https://pypi.org/project/sbml2cellml/#history) and as [GitHub release](https://github.com/matthiaskoenig/sbml2cellml/releases).
 
-## Unreleased
-
-- SBML simulations use the `native-c` backend of sbmlsim-core. The first run needs a C compiler and caches the compiled model for reuse. New simulation reports include the backend.
-- Simulation workers transfer numeric arrays. The OpenCOR adapter reads only requested columns and skips unused units. Both adapters report Python result collection in `timings["collect"]`.
-- SBML to CellML uses the validation performed by the libCellML analyser. CellML to SBML avoids repeated file reads and skips the import probe for flat models without the word `import`. Both directions avoid unused metadata lookups.
-- [Conversion boxplots](../benchmarks.md#conversion-times) show both directions by model collection alongside the histograms.
-
 ## Published
 
 | version | date | content |
 | --- | --- | --- |
+| [0.7.1](0.7.1.md) | 2026-12-17 | Faster conversions, conversion time boxplots and native C simulation with sbmlsim-core |
 | [0.7.0](0.7.0.md) | 2026-12-17 | Conversion time histograms, refreshed benchmarks and Python 3.12 through 3.15 |
 | [0.6.3](0.6.3.md) | 2026-12-13 | the simulation of the SBML models with sbmlsim-core 0.87.0, which carries only permissive third-party code, and the SBML reader sbmlsim-sbml 0.87.0 of the rust converters |
 | [0.6.2](0.6.2.md) | 2026-12-04 | the rust converters without libsbml and libcellml, which ubuntu 26.04 cannot load |
