@@ -2,15 +2,11 @@
 
 The releases of `sbml2cellml`, newest first. Every release is available from [pypi](https://pypi.org/project/sbml2cellml/#history) and as [GitHub release](https://github.com/matthiaskoenig/sbml2cellml/releases).
 
-## Unreleased
-
-- Both converters index model symbols and reuse recent [large conversions](../conversion.md#repeated-conversions) within a Python process. Pass `cache=False` to bypass reuse.
-- Flat SBML Level 3 Version 2 output omits warning-only unit analysis. Run `sbml2cellml.sbml.validate_document(doc)` for the full diagnostic log. See the [BioModels timings](../development.md#biomodels-conversion-profile).
-
 ## Published
 
 | version | date | content |
 | --- | --- | --- |
+| [0.7.2](0.7.2.md) | 2026-12-17 | Faster CellML to SBML conversion and caching of large validated models |
 | [0.7.1](0.7.1.md) | 2026-12-17 | Faster conversions, conversion time boxplots and native C simulation with sbmlsim-core |
 | [0.7.0](0.7.0.md) | 2026-12-17 | Conversion time histograms, refreshed benchmarks and Python 3.12 through 3.15 |
 | [0.6.3](0.6.3.md) | 2026-12-13 | the simulation of the SBML models with sbmlsim-core 0.87.0, which carries only permissive third-party code, and the SBML reader sbmlsim-sbml 0.87.0 of the rust converters |
