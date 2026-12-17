@@ -2,6 +2,11 @@
 
 The releases of `sbml2cellml`, newest first. Every release is available from [pypi](https://pypi.org/project/sbml2cellml/#history) and as [GitHub release](https://github.com/matthiaskoenig/sbml2cellml/releases).
 
+## Unreleased
+
+- Both converters index model symbols and reuse recent [large conversions](../conversion.md#repeated-conversions) within a Python process. Pass `cache=False` to bypass reuse.
+- Flat SBML Level 3 Version 2 output omits warning-only unit analysis. Run `sbml2cellml.sbml.validate_document(doc)` for the full diagnostic log. See the [BioModels timings](../development.md#biomodels-conversion-profile).
+
 ## Published
 
 | version | date | content |

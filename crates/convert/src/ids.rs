@@ -15,7 +15,7 @@
 //! the parameter are the ones of the same variable. The names are assigned
 //! after the analysis (`assign`), since the equations decide them.
 
-use crate::analysis::{Analysis, equation_of};
+use crate::analysis::{Analysis, Equation, EquationKind};
 use cellml::{Model, VariableRef, equivalence_sets};
 use std::collections::{HashMap, HashSet};
 
@@ -60,6 +60,10 @@ pub struct Ids {
     ids: Vec<String>,
     /// The quantity of every variable.
     quantities: HashMap<VariableRef, usize>,
+    /// Name lookup is local to each component, even for connected variables.
+    by_name: Vec<HashMap<String, usize>>,
+    /// The defining equation of each quantity after analysis.
+    equations: Vec<Option<Equation>>,
     /// Every id taken, the reserved ones included.
     used: HashSet<String>,
 }
@@ -76,7 +80,23 @@ impl Ids {
                 quantities.insert(*variable, index);
             }
         }
+        let mut by_name = Vec::with_capacity(model.components.len());
+        for (component, item) in model.components.iter().enumerate() {
+            let mut names = HashMap::with_capacity(item.variables.len());
+            for (variable, v) in item.variables.iter().enumerate() {
+                let key = VariableRef {
+                    component,
+                    variable,
+                };
+                if let Some(&quantity) = quantities.get(&key) {
+                    names.entry(v.name.clone()).or_insert(quantity);
+                }
+            }
+            by_name.push(names);
+        }
         Self {
+            by_name,
+            equations: Vec::new(),
             sets,
             ids: Vec::new(),
             quantities,
@@ -92,8 +112,19 @@ impl Ids {
     /// * `model` - the model of the quantities.
     /// * `analysis` - its equations, which decide the representative.
     pub fn assign(&mut self, model: &Model, analysis: &Analysis) {
+        // An implicit equation determines no single quantity. The remaining
+        // equations can be indexed directly by the dense quantity numbers.
+        self.equations = vec![None; self.sets.len()];
+        for equation in &analysis.equations {
+            let quantity = match equation.kind {
+                EquationKind::Rate { state } => state,
+                EquationKind::Assignment { target } => target,
+                EquationKind::Algebraic => continue,
+            };
+            self.equations[quantity].get_or_insert(*equation);
+        }
         for (quantity, set) in self.sets.iter_mut().enumerate() {
-            let first = representative(model, analysis, set, quantity);
+            let first = representative(model, self.equations[quantity], set);
             set.swap(0, first);
         }
         let names: Vec<String> = self
@@ -147,13 +178,14 @@ impl Ids {
         self.quantities.get(&variable).copied()
     }
 
-    /// The quantity of a variable of a component by its name.
-    pub fn quantity_of(&self, model: &Model, component: usize, name: &str) -> Option<usize> {
-        let variable = model.components[component].variable(name)?;
-        self.quantity(VariableRef {
-            component,
-            variable,
-        })
+    /// The quantity of a variable by its component and name in the original model.
+    pub fn quantity_of(&self, _model: &Model, component: usize, name: &str) -> Option<usize> {
+        self.by_name.get(component)?.get(name).copied()
+    }
+
+    /// The equation used when assigning the quantity its id.
+    pub(crate) fn equation(&self, quantity: usize) -> Option<Equation> {
+        self.equations[quantity]
     }
 
     /// Reserve an id outside the variables, for the model, and use it.
@@ -165,13 +197,8 @@ impl Ids {
 /// The member of an equivalence set which represents it: the one the
 /// equation of the quantity is written next to, else one with an initial
 /// value, else the first.
-fn representative(
-    model: &Model,
-    analysis: &Analysis,
-    set: &[VariableRef],
-    quantity: usize,
-) -> usize {
-    if let Some(equation) = equation_of(analysis, quantity)
+fn representative(model: &Model, equation: Option<Equation>, set: &[VariableRef]) -> usize {
+    if let Some(equation) = equation
         && let Some(index) = set
             .iter()
             .position(|member| member.component == equation.component)

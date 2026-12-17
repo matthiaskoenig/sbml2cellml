@@ -32,6 +32,7 @@ import libcellml
 import libsbml
 
 from sbml2cellml import astnodes, cellml, rust, sbml
+from sbml2cellml._cache import ModelCache
 from sbml2cellml.metadata import (
     Record,
     apply_event,
@@ -91,6 +92,13 @@ METADATA_SUFFIX = ".rdf"
 COMP_PACKAGE = "comp"
 
 
+# Metadata records are frozen. Order matters when several ids map to a
+# single parameter. Clones have their own error log, populated on each call.
+_CONVERTED: ModelCache[
+    tuple[str, Engine, tuple[tuple[str, Record], ...]], libsbml.SBMLDocument
+] = ModelCache()
+
+
 def convert_cellml2sbml(
     cellml_path: Path,
     sbml_path: Path | None = None,
@@ -98,6 +106,8 @@ def convert_cellml2sbml(
     metadata: bool = True,
     hierarchical: bool = False,
     engine: Engine = "auto",
+    *,
+    cache: bool = True,
 ) -> libsbml.SBMLDocument:
     """Convert a CellML file to an SBML document.
 
@@ -105,7 +115,8 @@ def convert_cellml2sbml(
         cellml_path: path of the CellML file; imports are resolved relative to it.
         sbml_path: path the SBML is written to, not written if `None`.
         validate: check the consistency of the document with libsbml and raise
-            if it has errors.
+            if it has errors. For flat output the warning-only unit checks
+            are omitted. Run `sbml.validate_document(doc)` for that log.
         metadata: read the metadata from the RDF file next to the CellML file
             (`<stem>.rdf`, see `sbml2cellml.metadata`) when it exists.
         hierarchical: write every component as a submodel of the
@@ -116,6 +127,8 @@ def convert_cellml2sbml(
             this module, `"auto"` (the default) with rust and with python
             for the hierarchical conversion, which the rust converter does
             not write, and for a model it refuses.
+        cache: reuse a private snapshot for repeated conversions of large,
+            self-contained models. Disable to repeat every conversion step.
 
     Returns:
         The SBML document.
@@ -135,7 +148,20 @@ def convert_cellml2sbml(
     records = _read_records(cellml_path) if metadata else {}
     text = cellml_path.read_text(encoding="utf-8")
     doc = None
-    if engine != "python":
+    cache_key = None
+    if (
+        cache
+        and validate
+        and not hierarchical
+        and "import" not in text
+        and _CONVERTED.eligible(text)
+    ):
+        cache_key = (text, engine, tuple(records.items()))
+        cached = _CONVERTED.get(cache_key)
+        if cached is not None:
+            doc = cached.clone()
+            cache_key = None
+    if doc is None and engine != "python":
         if hierarchical:
             reason = "the hierarchical conversion is implemented in python only"
             if engine == "rust":
@@ -161,12 +187,14 @@ def convert_cellml2sbml(
         doc = _convert_with_python(cellml_path, text, records, hierarchical)
 
     if validate:
-        errors = sbml.validate_document(doc)
+        errors = sbml.validate_document(doc, check_units=hierarchical)
         if errors:
             raise SBMLValidationError(
                 f"SBML document converted from '{cellml_path}' has "
                 f"{len(errors)} errors:\n" + "\n".join(errors)
             )
+    if cache_key is not None:
+        _CONVERTED.put(cache_key, doc.clone())
     if sbml_path is not None:
         sbml.write_document(doc, sbml_path)
         logger.info("SBML written to '%s'", sbml_path)
@@ -266,6 +294,13 @@ def _apply_records(
         return
     elements: dict[str, libsbml.SBase] = {}
     restored: dict[str, libsbml.Event] = {}
+    # libSBML scans the parameter list for each getParameter(id). Avoid
+    # indexing the whole model for a sparse sidecar.
+    parameters = (
+        {p.getId(): p for p in model_sbml.getListOfParameters()}
+        if len(records) > 32
+        else None
+    )
     for cid, kind, sid in mappings:
         if cid not in records:
             continue
@@ -285,7 +320,11 @@ def _apply_records(
         elif kind == "units":
             element = model_sbml.getUnitDefinition(sid)
         else:
-            element = model_sbml.getParameter(sid)
+            element = (
+                parameters.get(sid)
+                if parameters is not None
+                else model_sbml.getParameter(sid)
+            )
         if element is not None:
             elements[cid] = element
 
@@ -1059,13 +1098,14 @@ def _add_metadata(
         definition = model_sbml.getUnitDefinition(unit_ids.get(units.name(), ""))
         if units.id() and definition is not None:
             elements[units.id()] = definition
+    parameters = {p.getId(): p for p in model_sbml.getListOfParameters()}
     for component in _components(model):
         for k in range(component.variableCount()):
             variable = component.variable(k)
-            if not variable.id():
+            if not variable.id() or variable.id() not in records:
                 continue
             try:
-                parameter = model_sbml.getParameter(ids.id_for(variable))
+                parameter = parameters.get(ids.id_for(variable))
             except KeyError:
                 continue  # not part of the analysed model
             if parameter is not None:
