@@ -1,6 +1,6 @@
 """Reading, writing and validating CellML models with libcellml.
 
-The functions wrap the libcellml `Parser`, `Printer`, `Validator` and
+The functions wrap the libcellml `Parser`, `Printer` and
 `Analyser`. Issues are returned instead of printed, so a caller decides what
 to do with them; `errors` filters the issues of level `ERROR`.
 """
@@ -179,8 +179,8 @@ def read_model(cellml_path: Path, strict: bool = True) -> libcellml.Model:
 def validate_model(model: libcellml.Model) -> list[libcellml.Issue]:
     """Validate and analyse a model.
 
-    The validator checks the model against the CellML specification, the
-    analyser checks that the equations define every variable exactly once.
+    The libcellml analyser runs the validator and includes its issues
+    before checking that the equations define every variable exactly once.
 
     Args:
         model: CellML model.
@@ -189,11 +189,6 @@ def validate_model(model: libcellml.Model) -> list[libcellml.Issue]:
         The issues of the validator followed by the issues of the analyser,
         empty for a valid model.
     """
-    validator = libcellml.Validator()
-    validator.validateModel(model)
-    issues = _issues(validator)
-
     analyser = libcellml.Analyser()
     analyser.analyseModel(model)
-    issues.extend(_issues(analyser))
-    return issues
+    return _issues(analyser)

@@ -5,6 +5,8 @@ The releases of `sbml2cellml`, newest first. Every release is available from [py
 ## Unreleased
 
 - Simulation workers transfer numeric arrays. The OpenCOR adapter reads only requested columns and skips unused units. Both adapters report Python result collection in `timings["collect"]`.
+- SBML to CellML uses the validation performed by the libCellML analyser. CellML to SBML avoids repeated file reads and skips the import probe for flat models without the word `import`. Both directions avoid unused metadata lookups.
+- [Conversion boxplots](../benchmarks.md#conversion-times) show both directions by model collection alongside the histograms.
 
 ## Published
 

@@ -15,7 +15,7 @@ from pathlib import Path
 from statistics import median
 
 from matplotlib.figure import Figure
-from matplotlib.ticker import MaxNLocator
+from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
 from sbml2cellml.overview.checks import Run
 from sbml2cellml.testsuite.figure import (
@@ -364,5 +364,54 @@ def render_conversions(runs: list[Run], dark: bool = False) -> Figure:
             if i == len(rows) - 1:
                 ax.set_xlabel("Conversion time (ms)", color=theme.text_secondary)
     fig.supylabel("Models per bin", color=theme.text_secondary, fontsize=11)
+    label_versions(fig, theme, _common_versions(runs))
+    return fig
+
+
+def render_conversion_boxes(runs: list[Run], dark: bool = False) -> Figure:
+    """Compare conversion times on the same log scale in both directions."""
+    theme = DARK if dark else LIGHT
+    fig = Figure(figsize=(10.5, 0.72 * len(runs) + 1.6), layout="constrained")
+    fig.patch.set_alpha(0)
+    axes = fig.subplots(1, 2, sharex=True, sharey=True)
+    for j, (stage, direction) in enumerate(CONVERSIONS.items()):
+        ax = axes[j]
+        color = theme.series[j]
+        ax.patch.set_alpha(0)
+        ax.set_xscale("log")
+        ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color=theme.grid, linewidth=0.6)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(which="both", color=theme.grid, labelcolor=theme.text_secondary)
+        ax.tick_params(axis="y", length=0, labelcolor=theme.text)
+        ax.set_title(direction, color=theme.text, fontsize=13, fontweight="bold")
+        ax.set_xlabel("Conversion time (ms)", color=theme.text_secondary)
+        for i, run in enumerate(runs):
+            times = run.result.conversion_seconds(stage)
+            if not times:
+                continue
+            ax.boxplot(
+                [t * 1000 for t in times],
+                positions=[i],
+                widths=0.45,
+                orientation="horizontal",
+                manage_ticks=False,
+                patch_artist=True,
+                whis=(5, 95),
+                boxprops={"facecolor": color, "edgecolor": color, "alpha": 0.8},
+                medianprops={"color": theme.text, "linewidth": 2},
+                capprops={"color": color},
+                whiskerprops={"color": color, "linewidth": 1.4},
+                flierprops={
+                    "marker": "o",
+                    "markersize": 3,
+                    "markeredgewidth": 0,
+                    "markerfacecolor": color,
+                    "alpha": 0.4,
+                },
+            )
+    axes[0].set_yticks(range(len(runs)), [run.check.short for run in runs])
+    axes[0].set_ylim(len(runs) - 0.5, -0.5)
     label_versions(fig, theme, _common_versions(runs))
     return fig

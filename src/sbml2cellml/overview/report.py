@@ -12,6 +12,7 @@ from statistics import median
 from sbml2cellml.overview.checks import ROLES, Run, works
 from sbml2cellml.overview.figure import (
     PHASES,
+    render_conversion_boxes,
     render_conversions,
     write_median_figures,
     write_scatter_figures,
@@ -34,6 +35,7 @@ FIGURES = {
     "integration": "images/benchmarks.svg",
     "total": "images/benchmarks_total.svg",
 }
+CONVERSION_BOXES = "images/benchmarks_conversion_boxes.svg"
 CONVERSION_FIGURE = "images/benchmarks_conversion.svg"
 #: the median wall times of every phase, relative to the benchmark page
 MEDIANS_FIGURE = "images/benchmarks_medians.svg"
@@ -116,6 +118,13 @@ def _conversion_section(runs: list[Run]) -> list[str]:
         return []
     return [
         "## Conversion times",
+        "",
+        *_figure(
+            CONVERSION_BOXES, "Conversion time boxplots by collection and direction"
+        ),
+        "Boxes show the middle 50% of successful conversions. The line marks "
+        "the median. Whiskers extend to observations within the 5th and 95th "
+        "percentiles. Dots show the remaining observations.",
         "",
         *_figure(
             CONVERSION_FIGURE,
@@ -394,6 +403,9 @@ def write_benchmarks(
         run.result.conversion_seconds(stage) for run in runs for stage in CONVERSIONS
     ):
         write_variants(render_conversions, path.parent / CONVERSION_FIGURE, runs=runs)
+        write_variants(
+            render_conversion_boxes, path.parent / CONVERSION_BOXES, runs=runs
+        )
 
 
 def write_models(runs: list[Run], path: Path) -> None:

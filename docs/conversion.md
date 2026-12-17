@@ -2,7 +2,7 @@
 
 `sbml2cellml` converts in both directions: [SBML to CellML](#sbml-to-cellml) and [CellML to SBML](#cellml-to-sbml). What cannot be converted yet is listed in the [conversion issues](conversion-issues.md).
 
-The [conversion histograms](benchmarks.md#conversion-times) include validation and file I/O. The engine comparisons below use the fastest of three runs per model with validation and metadata disabled. The Rust engine returns a library object to Python. The separate Rust measurement converts text to text.
+The [conversion boxplots and histograms](benchmarks.md#conversion-times) include validation and file I/O. The engine comparisons below use the fastest of three runs per model with validation and metadata disabled. The Rust engine returns a library object to Python. The separate Rust measurement converts text to text.
 
 **Benchmark versions**  sbml2cellml 0.7.0, Python 3.14.10, python-libsbml 5.22.0, libcellml 0.7.2, sbmlsim-sbml 0.93.0 and Matplotlib 3.11.2.
 

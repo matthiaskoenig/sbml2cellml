@@ -133,6 +133,7 @@ def convert_cellml2sbml(
             f"CellML file does not exist: '{cellml_path}'."
         )
     records = _read_records(cellml_path) if metadata else {}
+    text = cellml_path.read_text(encoding="utf-8")
     doc = None
     if engine != "python":
         if hierarchical:
@@ -144,7 +145,7 @@ def convert_cellml2sbml(
             logger.info("The python engine converts '%s': %s", cellml_path, reason)
         else:
             try:
-                doc = _convert_with_rust(cellml_path, records)
+                doc = _convert_with_rust(cellml_path, text, records)
             except rust.RustError as err:
                 if engine == "rust":
                     raise CellML2SBMLConversionError(
@@ -157,7 +158,7 @@ def convert_cellml2sbml(
                     err,
                 )
     if doc is None:
-        doc = _convert_with_python(cellml_path, records, hierarchical)
+        doc = _convert_with_python(cellml_path, text, records, hierarchical)
 
     if validate:
         errors = sbml.validate_document(doc)
@@ -196,7 +197,7 @@ def _read_records(cellml_path: Path) -> dict[str, Record]:
 
 
 def _convert_with_rust(
-    cellml_path: Path, records: dict[str, Record]
+    cellml_path: Path, text: str, records: dict[str, Record]
 ) -> libsbml.SBMLDocument:
     """Convert a CellML file with the rust converter.
 
@@ -208,6 +209,7 @@ def _convert_with_rust(
 
     Args:
         cellml_path: path of the CellML file.
+        text: original contents of the CellML file.
         records: the metadata of the elements, by the id of the CellML
             element.
 
@@ -218,10 +220,11 @@ def _convert_with_rust(
         RustError: if the document cannot be read or converted.
         CellML2SBMLConversionError: if the SBML text cannot be read back.
     """
-    text = cellml_path.read_text(encoding="utf-8")
-    if rust.has_imports(text):
+    # has_imports parses the entire model. Only probe when an import
+    # element is possible, including one with a namespace prefix.
+    if "import" in text and rust.has_imports(text):
         logger.info("Flattening the imports of '%s' with libcellml", cellml_path)
-        text = cellml.model_to_string(read_cellml_model(cellml_path))
+        text = cellml.model_to_string(_parse_cellml_model(cellml_path, text))
     sbml_text, warnings, mappings = rust.convert_cellml_to_sbml(text)
     for warning in warnings:
         logger.warning("%s", warning)
@@ -259,9 +262,13 @@ def _apply_records(
         mappings: the SBML element of every CellML element with an id.
         records: the metadata of the elements, by that id.
     """
+    if not records:
+        return
     elements: dict[str, libsbml.SBase] = {}
     restored: dict[str, libsbml.Event] = {}
     for cid, kind, sid in mappings:
+        if cid not in records:
+            continue
         if kind == "event":
             # the trigger variable of an event is a parameter as well, the
             # event takes what a reset cannot express
@@ -298,12 +305,13 @@ def _apply_records(
 
 
 def _convert_with_python(
-    cellml_path: Path, records: dict[str, Record], hierarchical: bool
+    cellml_path: Path, text: str, records: dict[str, Record], hierarchical: bool
 ) -> libsbml.SBMLDocument:
     """Convert a CellML file with libcellml and the code of this module.
 
     Args:
         cellml_path: path of the CellML file.
+        text: original contents of the CellML file.
         records: the metadata of the elements.
         hierarchical: whether the components become submodels of `comp`.
 
@@ -313,7 +321,7 @@ def _convert_with_python(
     Raises:
         CellML2SBMLConversionError: if the model cannot be converted.
     """
-    model = read_cellml_model(cellml_path)
+    model = _parse_cellml_model(cellml_path, text)
     logger.info("Converting CellML model '%s' from '%s'", model.name(), cellml_path)
     analyser_model = analyse_model(model)
     build = build_hierarchical_document if hierarchical else build_document
@@ -344,12 +352,17 @@ def read_cellml_model(cellml_path: Path) -> libcellml.Model:
         CellML2SBMLConversionError: if the imports cannot be resolved.
     """
     cellml_path = Path(cellml_path)
-    version = cellml.cellml_version(cellml_path.read_text(encoding="utf-8"))
+    return _parse_cellml_model(cellml_path, cellml_path.read_text(encoding="utf-8"))
+
+
+def _parse_cellml_model(cellml_path: Path, text: str) -> libcellml.Model:
+    """Parse the original file contents and resolve imports relative to the file."""
+    version = cellml.cellml_version(text)
     if version is not None:
         logger.warning(
             "CellML %s model '%s', read in permissive mode", version, cellml_path
         )
-    model = cellml.read_model(cellml_path, strict=version is None)
+    model = cellml.parse_model(text, f"file '{cellml_path}'", strict=version is None)
     return _flatten(model, cellml_path.parent, permissive=version is not None)
 
 
