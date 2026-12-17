@@ -17,9 +17,11 @@ from sbml2cellml.sbmlsim import (
     compilable_sbml,
     load_model,
     run_timecourse,
+    runtime,
     solver_settings,
     state_scale,
 )
+from sbml2cellml.testsuite.results import benchmark_versions
 from tests.conftest import MODELS_DIR
 from tests.sbml_models import simple_model, small_compartment_model, write_sbml
 
@@ -152,6 +154,13 @@ def test_state_scale_of_a_model_with_states_of_one(tmp_path: Path) -> None:
     path = write_sbml(tmp_path / "simple.xml", simple_model())
     model = load_model(path.read_text(encoding="utf-8"))
     assert state_scale(model) == pytest.approx(4.0)
+
+
+def test_native_backend() -> None:
+    """Simulation reports identify the backend used by the runtime."""
+    assert runtime().backend == "native-c"
+    assert benchmark_versions()["backend"] == runtime().backend
+    assert "backend" not in benchmark_versions(simulation=False)
 
 
 def test_load_model_caches_the_compiled_model(tmp_path: Path) -> None:

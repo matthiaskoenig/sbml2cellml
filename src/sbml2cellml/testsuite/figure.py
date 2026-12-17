@@ -73,7 +73,7 @@ def label_versions(fig: Figure, theme: Theme, versions: dict[str, str]) -> None:
     lines = []
     for group in (
         ("sbml2cellml", "python-libsbml", "libcellml", "sbmlsim-sbml"),
-        ("Python", "libopencor", "sbmlsim-core"),
+        ("Python", "libopencor", "sbmlsim-core", "backend"),
     ):
         line = "   ·   ".join(
             f"{key} {versions[key]}" for key in group if key in versions

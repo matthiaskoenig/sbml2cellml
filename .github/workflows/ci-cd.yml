@@ -79,6 +79,12 @@ jobs:
         # the key is the commit of the suite, see SUITE_COMMIT of
         # sbml2cellml.testsuite.cases
         key: sbml-test-suite-bbcbc80
+    - name: Cache compiled models for the full SBML test suite
+      if: runner.os == 'Linux'
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/sbmlsim/c
+        key: sbml-native-c-${{ runner.arch }}-bbcbc80-${{ hashFiles('uv.lock', 'src/sbml2cellml/sbmlsim.py') }}
     - name: Test with tox
       env:
         # the complete SBML test suite runs on linux only

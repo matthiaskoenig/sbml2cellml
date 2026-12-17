@@ -39,6 +39,8 @@ SBMLSIM_INSTALL = (
     '`pip install "sbml2cellml[simulate]"`, see '
     "https://matthiaskoenig.github.io/sbml2cellml/installation/"
 )
+#: Compile native C once per model for repeated timecourses.
+MODEL_BACKEND = "native-c"
 #: runtime of this process, created on first use: the engine of sbmlsim-core
 #: is compiled once and every model is loaded into it
 _RUNTIME: Any = None
@@ -74,7 +76,7 @@ def runtime() -> Any:
     """
     global _RUNTIME
     if _RUNTIME is None:
-        _RUNTIME = _sbmlsim_core().Runtime()
+        _RUNTIME = _sbmlsim_core().Runtime(backend=MODEL_BACKEND)
     return _RUNTIME
 
 
@@ -246,10 +248,10 @@ def load_model(sbml: str, base_path: Path | None = None) -> Any:
     if model is not None:
         _MODELS.move_to_end(key)
         return model
-    compiled = _sbmlsim_core().compile_sbml(
-        compilable_sbml(sbml, base_path), optimize=True
+    # Timecourses do not need parameter sensitivities.
+    model = runtime().load_sbml(
+        compilable_sbml(sbml, base_path), parameter_jacobian=False
     )
-    model = runtime().load_compiled(compiled)
     _MODELS[key] = model
     if len(_MODELS) > MODEL_CACHE_SIZE:
         _MODELS.popitem(last=False)
