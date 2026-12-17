@@ -10,6 +10,7 @@ import pytest
 from sbml2cellml import cellml2sbml, convert_cellml2sbml, convert_sbml2cellml
 from sbml2cellml.cellml import write_model
 from sbml2cellml.cellml2sbml import CellML2SBMLConversionError, build_document
+from sbml2cellml.rust import Engine
 from sbml2cellml.sbml import SBMLValidationError, validate_document
 from tests.cellml_models import (
     analyse,
@@ -447,15 +448,18 @@ def test_reset_number_units_use_the_unit_ids() -> None:
     assert validate_document(doc) == []
 
 
-def test_roundtrip_of_an_event(tmp_path: Path) -> None:
+@pytest.mark.parametrize("engine", ["python", "rust"])
+def test_roundtrip_of_an_event(tmp_path: Path, engine: Engine) -> None:
     """The event of the SBML model fires again after the roundtrip."""
     sbml_path = tmp_path / "events.xml"
     cellml_path = tmp_path / "events.cellml"
     roundtrip_path = tmp_path / "events_roundtrip.xml"
     write_sbml(sbml_path, event_model())
     convert_sbml2cellml(sbml_path, cellml_path=cellml_path)
-    convert_cellml2sbml(cellml_path, sbml_path=roundtrip_path)
+    convert_cellml2sbml(cellml_path, sbml_path=roundtrip_path, engine=engine)
     model = libsbml.readSBMLFromFile(str(roundtrip_path)).getModel()
+    assert model.getParameter("e1_trigger") is None
+    assert model.getRule("e1_trigger") is None
     assert model.getNumEvents() == 1
     event = model.getEvent(0)
     assert event.getNumEventAssignments() == 1

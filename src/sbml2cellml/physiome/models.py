@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import requests
 
@@ -290,8 +291,10 @@ def model_path(exposure: Exposure, cache: Path | None = None) -> Path:
     Raises:
         PhysiomeError: if the workspace cannot be cloned or has no such file.
     """
-    path = workspace_dir(exposure, cache) / exposure.path
-    if not path.is_file():
+    root = workspace_dir(exposure, cache)
+    # Exposure links store URL paths, including percent-encoded spaces.
+    path = (root / unquote(exposure.path)).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
         raise PhysiomeError(
             f"Exposure {exposure.id} has no file '{exposure.path}' at commit "
             f"{exposure.commit[:7]}"

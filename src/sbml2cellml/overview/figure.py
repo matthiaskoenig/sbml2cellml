@@ -10,21 +10,25 @@ transparent, as the figures of the reports
 (`sbml2cellml.testsuite.figure`).
 """
 
+from math import ceil, floor, log10
 from pathlib import Path
 from statistics import median
 
 from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
 
 from sbml2cellml.overview.checks import Run
 from sbml2cellml.testsuite.figure import (
     DARK,
     LIGHT,
     duration_text,
+    label_versions,
     setup_pairs,
     timing_pairs,
     total_pairs,
     write_variants,
 )
+from sbml2cellml.testsuite.results import CONVERSIONS
 
 #: marker of the series of a check, next to its color: the figures stay
 #: readable for a color vision deficiency and in print
@@ -40,6 +44,18 @@ PHASES = {
     "integration": (timing_pairs, "Integration time"),
     "total": (total_pairs, "Total time"),
 }
+
+
+def _common_versions(runs: list[Run]) -> dict[str, str]:
+    """Only label versions shared by all runs in a figure."""
+    if not runs:
+        return {}
+    shared = runs[0].result.environment().items()
+    return dict(
+        set(shared).intersection(
+            *(run.result.environment().items() for run in runs[1:])
+        )
+    )
 
 
 def render_scatter(
@@ -143,6 +159,7 @@ def render_scatter(
         borderaxespad=0.2,
         scatterpoints=1,
     )
+    label_versions(fig, theme, _common_versions(runs))
     return fig
 
 
@@ -243,6 +260,7 @@ def render_medians(runs: list[Run], dark: bool = False) -> Figure:
         columnspacing=1.4,
         borderaxespad=0.2,
     )
+    label_versions(fig, theme, _common_versions(runs))
     return fig
 
 
@@ -271,3 +289,80 @@ def write_median_figures(runs: list[Run], path: Path) -> None:
             (`sbml2cellml.testsuite.figure.dark_path`).
     """
     write_variants(render_medians, path, runs=runs)
+
+
+def render_conversions(runs: list[Run], dark: bool = False) -> Figure:
+    """Plot successful conversions on common logarithmic time bins."""
+    theme = DARK if dark else LIGHT
+    rows = [
+        (
+            run.check.short,
+            [run.result.conversion_seconds(stage) for stage in CONVERSIONS],
+        )
+        for run in runs
+    ]
+    values = [t * 1000 for _, row in rows for times in row for t in times]
+    # Eight bins per decade, common to every check and both directions.
+    low = floor(log10(min(values))) if values else -1
+    high = max(low + 1, ceil(log10(max(values)))) if values else 1
+    edges = [10 ** (i / 8) for i in range(low * 8, high * 8 + 1)]
+    fig = Figure(figsize=(10.5, 2.0 * len(rows) + 0.8), layout="constrained")
+    fig.patch.set_alpha(0)
+    axes = fig.subplots(len(rows), 2, sharex=True, squeeze=False)
+    for i, (name, row) in enumerate(rows):
+        for j, (direction, times) in enumerate(
+            zip(CONVERSIONS.values(), row, strict=True)
+        ):
+            ax = axes[i, j]
+            ax.patch.set_alpha(0)
+            ax.set_xscale("log")
+            ax.set_xlim(edges[0], edges[-1])
+            ax.set_xticks(
+                [10**k for k in range(low, high + 1)],
+                labels=[f"{10**k:g}" for k in range(low, high + 1)],
+            )
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
+            ax.grid(axis="y", color=theme.grid, linewidth=0.6)
+            ax.set_axisbelow(True)
+            ax.tick_params(
+                which="both", color=theme.grid, labelcolor=theme.text_secondary
+            )
+            ax.spines[["top", "left", "right"]].set_visible(False)
+            ax.spines["bottom"].set_color(theme.grid)
+            ax.set_title(
+                f"{name} · {len(times):,}", loc="left", fontsize=10, color=theme.text
+            )
+            if times:
+                ax.hist(
+                    [t * 1000 for t in times],
+                    bins=edges,
+                    rwidth=0.92,
+                    color=theme.series[j],
+                )
+                center = median(times)
+                ax.axvline(
+                    center * 1000, color=theme.text, linestyle="--", linewidth=1.3
+                )
+                ax.set_title(
+                    f"Median {duration_text(center)}",
+                    loc="right",
+                    fontsize=10,
+                    color=theme.text_secondary,
+                )
+            if i == 0:
+                ax.text(
+                    0.5,
+                    1.26,
+                    direction,
+                    transform=ax.transAxes,
+                    ha="center",
+                    va="bottom",
+                    color=theme.text,
+                    fontsize=13,
+                    fontweight="bold",
+                )
+            if i == len(rows) - 1:
+                ax.set_xlabel("Conversion time (ms)", color=theme.text_secondary)
+    fig.supylabel("Models per bin", color=theme.text_secondary, fontsize=11)
+    label_versions(fig, theme, _common_versions(runs))
+    return fig
