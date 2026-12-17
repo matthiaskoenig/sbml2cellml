@@ -64,6 +64,7 @@ uv run python scripts/sbml2cellml_parity.py --corpus suite --count 200
 
 import argparse
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -79,7 +80,11 @@ from sbml2cellml.sbml2cellml import convert_sbml2cellml
 
 REPO = Path(__file__).parent.parent
 #: the command line of the rust workspace
-BINARY = REPO / "target" / "release" / "sbml-convert"
+BINARY = (
+    Path(os.environ.get("CARGO_TARGET_DIR") or REPO / "target")
+    / "release"
+    / "sbml-convert"
+)
 #: the SBML models of the repository
 MODELS = sorted((REPO / "examples" / "models").glob("*.xml"))
 #: the namespace of MathML, which every element of a formula is in

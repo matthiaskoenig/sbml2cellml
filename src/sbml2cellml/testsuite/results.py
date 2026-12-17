@@ -1,7 +1,10 @@
 """Results of a suite run: per case and stage, JSON, regressions."""
 
 import json
+import platform
+import tomllib
 from dataclasses import asdict, dataclass, field
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +16,25 @@ STAGES = ("sbmlsim", "sbml2cellml", "libopencor", "cellml2sbml", "roundtrip")
 CELLML_STAGES = ("libopencor", "cellml2sbml", "sbmlsim", "sbml2cellml", "roundtrip")
 #: possible statuses of a stage
 STATUSES = ("pass", "fail", "skip")
+CONVERSIONS = {"sbml2cellml": "SBML to CellML", "cellml2sbml": "CellML to SBML"}
+
+
+def benchmark_versions(*, simulation: bool = True) -> dict[str, str]:
+    """Record the environment of the run, independent of later report builds."""
+    packages = ["python-libsbml", "libcellml", "numpy", "matplotlib"]
+    if simulation:
+        packages.extend(["libopencor", "sbmlsim-core", "pandas"])
+    versions = {
+        "Python": platform.python_version(),
+        **{p: version(p) for p in packages},
+    }
+    # The Rust reader is built into the extension. Source builds have a lockfile.
+    lock = Path(__file__).resolve().parents[3] / "Cargo.lock"
+    if lock.is_file() and (lock.parent / "crates/tocellml").is_dir():
+        for package in tomllib.loads(lock.read_text(encoding="utf-8"))["package"]:
+            if package["name"] == "sbmlsim-sbml":
+                versions["sbmlsim-sbml"] = package["version"]
+    return versions
 
 
 @dataclass
@@ -22,9 +44,8 @@ class StageResult:
     status: str
     message: str = ""
     max_excess: float | None = None
-    #: wall time of the integration of the stage in seconds, measured in
-    #: the worker process inside the simulator wrapper; `None` for a stage
-    #: without a simulation and for a simulation which failed
+    #: wall time in seconds of the conversion or simulator integration.
+    #: Skipped stages and calls that raise an exception have no time.
     seconds: float | None = None
     #: wall time of everything the simulator does with the model before it
     #: integrates (reading and converting the file, compiling the model,
@@ -61,15 +82,17 @@ class SuiteResult:
     #: whose source is the CellML model
     stages: tuple[str, ...] = STAGES
 
+    versions: dict[str, str] = field(default_factory=dict)
+
     def seconds(self, stage: str, setup: bool = False) -> dict[str, float]:
-        """Wall time of the simulations of a stage, by case.
+        """Wall time of the conversions or integrations of a stage, by case.
 
         Args:
             stage: name of the stage.
             setup: the setup of the simulator instead of the integration.
 
         Returns:
-            The seconds of every case whose stage was simulated and timed,
+            The seconds of every case whose stage was timed,
             by case id.
         """
         timed = {}
@@ -83,6 +106,23 @@ class SuiteResult:
             if seconds is not None:
                 timed[cid] = seconds
         return timed
+
+    def conversion_seconds(self, stage: str) -> list[float]:
+        """Successful, timed conversions, independent of simulation status."""
+        return [
+            value
+            for cid, value in self.seconds(stage).items()
+            if value > 0 and self.cases[cid].stages[stage].status == "pass"
+        ]
+
+    def environment(self) -> dict[str, str]:
+        """The converter and libraries used for this run."""
+        return {"sbml2cellml": self.version, **self.versions}
+
+    def version_text(self) -> str:
+        """Versions from this run, including archived results with no library data."""
+        packages = self.environment()
+        return ", ".join(f"{key} {packages[key]}" for key in sorted(packages))
 
     def counts(self, stage: str) -> dict[str, int]:
         """Number of cases per status of a stage."""
@@ -113,6 +153,7 @@ class SuiteResult:
         data: dict[str, Any] = {
             "suite": self.suite,
             "version": self.version,
+            "versions": self.versions,
             "stages": list(self.stages),
             "cases": cases,
             "skipped": dict(sorted(self.skipped.items())),
@@ -141,6 +182,7 @@ class SuiteResult:
         return cls(
             suite=data["suite"],
             version=data["version"],
+            versions=data.get("versions", {}),
             cases=cases,
             skipped=dict(data["skipped"]),
             stages=tuple(data.get("stages", STAGES)),

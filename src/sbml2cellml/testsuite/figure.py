@@ -68,6 +68,22 @@ DARK = Theme(
 )
 
 
+def label_versions(fig: Figure, theme: Theme, versions: dict[str, str]) -> None:
+    """Keep the main library versions visible when a plot is shared on its own."""
+    lines = []
+    for group in (
+        ("sbml2cellml", "python-libsbml", "libcellml", "sbmlsim-sbml"),
+        ("Python", "libopencor", "sbmlsim-core"),
+    ):
+        line = "   ·   ".join(
+            f"{key} {versions[key]}" for key in group if key in versions
+        )
+        if line:
+            lines.append(line)
+    if lines:
+        fig.supxlabel("\n".join(lines), fontsize=8, color=theme.text_secondary)
+
+
 def duration_text(seconds: float) -> str:
     """A wall time as it is written in the reports and the figures.
 
@@ -213,6 +229,7 @@ def render_figure(
         columnspacing=1.4,
         borderaxespad=0.2,
     )
+    label_versions(fig, theme, result.environment())
     return fig
 
 
@@ -413,6 +430,7 @@ def render_timings(
         borderaxespad=0.2,
         scatterpoints=1,
     )
+    label_versions(fig, theme, result.environment())
     return fig
 
 

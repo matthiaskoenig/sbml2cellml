@@ -5,7 +5,7 @@
                          [--models docs/models.md] [-v]
 
 Renders the two pages across the checks from their committed results:
-`docs/benchmarks.md` with the wall times of libopencor and sbmlsim-core and
+`docs/benchmarks.md` with the wall times of conversions and simulations and
 its figures (`images/benchmarks.svg` and `images/benchmarks_medians.svg`,
 each of them for light and for dark backgrounds) and `docs/models.md` with
 the models of every check and the stages they pass. The command runs no

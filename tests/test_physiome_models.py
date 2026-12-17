@@ -3,6 +3,7 @@
 import json
 import stat
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -263,6 +264,20 @@ def test_remove_tree_removes_a_read_only_file(tmp_path: Path) -> None:
     read_only.chmod(stat.S_IREAD)
     remove_tree(root)
     assert not root.exists()
+
+
+def test_model_path_decodes_exposure_url_inside_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "workspace"
+    root.mkdir()
+    monkeypatch.setattr(models, "workspace_dir", lambda *_: root)
+    path = root / "a model.cellml"
+    path.touch()
+    assert model_path(replace(EXPOSURE, path="a%20model.cellml")) == path
+    (tmp_path / "outside.cellml").touch()
+    with pytest.raises(PhysiomeError):
+        model_path(replace(EXPOSURE, path="%2E%2E%2Foutside.cellml"))
 
 
 def test_model_path_of_a_missing_file_raises(

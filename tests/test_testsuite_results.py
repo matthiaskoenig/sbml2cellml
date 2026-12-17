@@ -36,6 +36,7 @@ def suite(status_00001: str, message: str = "") -> SuiteResult:
 def test_json_roundtrip(tmp_path: Path) -> None:
     path = tmp_path / "results.json"
     original = suite("fail", "S1 exceeds the tolerance")
+    original.versions = {"libcellml": "0.7.2"}
     original.cases["00001"].name = "Repressilator"
     original.to_json(path)
     text = path.read_text()

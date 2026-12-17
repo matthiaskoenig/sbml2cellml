@@ -12,11 +12,18 @@ from statistics import median
 from sbml2cellml.overview.checks import ROLES, Run, works
 from sbml2cellml.overview.figure import (
     PHASES,
+    render_conversions,
     write_median_figures,
     write_scatter_figures,
 )
-from sbml2cellml.testsuite.figure import dark_path, duration_text, timing_pairs
-from sbml2cellml.testsuite.report import cell, solver_text
+from sbml2cellml.testsuite.figure import (
+    dark_path,
+    duration_text,
+    timing_pairs,
+    write_variants,
+)
+from sbml2cellml.testsuite.report import cell, conversion_lines, solver_text
+from sbml2cellml.testsuite.results import CONVERSIONS
 
 #: command which writes the two pages
 COMMAND = "sbml2cellml-overview"
@@ -27,6 +34,7 @@ FIGURES = {
     "integration": "images/benchmarks.svg",
     "total": "images/benchmarks_total.svg",
 }
+CONVERSION_FIGURE = "images/benchmarks_conversion.svg"
 #: the median wall times of every phase, relative to the benchmark page
 MEDIANS_FIGURE = "images/benchmarks_medians.svg"
 #: heading of the section of a phase
@@ -89,7 +97,38 @@ def _checks_lines(runs: list[Run]) -> list[str]:
             f"- [{check.title}]({check.page}): {len(run.result.cases)} "
             f"{check.unit}, {check.source}"
         )
-    return [*lines, ""]
+    environments: dict[str, list[str]] = {}
+    for run in runs:
+        environments.setdefault(run.result.version_text(), []).append(run.check.short)
+    lines.append("")
+    for versions, checks in environments.items():
+        label = "Run environment" if len(environments) == 1 else ", ".join(checks)
+        lines.extend([f"**{label}**  {versions}.", ""])
+    return lines
+
+
+def _conversion_section(runs: list[Run]) -> list[str]:
+    """Conversion distributions and percentiles, when recorded."""
+    lines = conversion_lines(
+        [(f"[{run.check.short}]({run.check.page}) · ", run.result) for run in runs]
+    )
+    if not lines:
+        return []
+    return [
+        "## Conversion times",
+        "",
+        *_figure(
+            CONVERSION_FIGURE,
+            "Histograms of SBML to CellML and CellML to SBML conversion times",
+        ),
+        "Bars count models in equal intervals on a logarithmic time axis. "
+        "Dashed lines mark medians. All panels use the same time bins. "
+        "Wall times depend on machine load and include time waiting for I/O. "
+        "The SBML test suite and BioModels start with SBML. Physiome starts "
+        "with CellML. See [Conversion](conversion.md) for separate Rust and Python measurements.",
+        "",
+        *lines,
+    ]
 
 
 def _phase_section(runs: list[Run], phase: str, figure: str) -> list[str]:
@@ -153,8 +192,8 @@ def render_benchmarks(
     scatters = figures or FIGURES
     lines = [
         *_header("Benchmarks"),
-        "Wall time of the two simulators of the project over the models of "
-        "every check: [libopencor](https://opencor.ws/libopencor/) "
+        "We measure conversion in both directions and compare simulation times. "
+        "[libopencor](https://opencor.ws/libopencor/) "
         "simulates the CellML model and "
         "[sbmlsim-core](https://matthiaskoenig.github.io/sbmlsim-core/) the "
         "SBML model of the same system, one of the two converted from the "
@@ -163,21 +202,22 @@ def render_benchmarks(
         "[Models](models.md) page.",
         "",
         *_checks_lines(runs),
+        *_conversion_section(runs),
+        "## Simulation times",
+        "",
         "Only the models whose converted model reproduces the simulation of "
         "the source model are compared: the two simulators integrate the "
         "same dynamics there, which a model with a conversion gap does not. "
         f"{solver_text()}",
         "",
-        "Every wall time is measured inside the simulator wrapper in the "
+        "Each simulation time is measured inside the simulator wrapper in the "
         "worker process of the harness, so it holds no overhead of the "
         "harness. Both simulators run a model once before the run of the "
         "result, so that the generation of the code of a model, which "
         "libopencor does when it runs a model the first time, is part of "
         "its setup.",
         "",
-        "The numbers are the committed runs of the checks on one machine: "
-        "they compare the two simulators with each other over the same "
-        "models, they are no absolute performance figures. In every table "
+        "The times depend on the machine and its load. In the simulation tables "
         "the ratio is the median of the time of libopencor divided by the "
         "time of sbmlsim-core per model, so a ratio below one means "
         "libopencor is faster for the median model, and the sum is the "
@@ -241,7 +281,7 @@ def render_models(runs: list[Run]) -> str:
         "model is simulated, converted to the other language, simulated "
         "again and compared, converted back and simulated once more; a "
         "model **works** when every one of these stages passes. The wall "
-        "times of the simulations are on the [Benchmarks](benchmarks.md) "
+        "times of conversions and simulations are on the [Benchmarks](benchmarks.md) "
         "page.",
         "",
         *_checks_lines(runs),
@@ -350,6 +390,10 @@ def write_benchmarks(
     for phase, figure in scatters.items():
         write_scatter_figures(runs, path.parent / figure, phase=phase)
     write_median_figures(runs, path.parent / medians)
+    if any(
+        run.result.conversion_seconds(stage) for run in runs for stage in CONVERSIONS
+    ):
+        write_variants(render_conversions, path.parent / CONVERSION_FIGURE, runs=runs)
 
 
 def write_models(runs: list[Run], path: Path) -> None:

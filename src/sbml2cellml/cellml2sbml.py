@@ -31,7 +31,7 @@ from typing import Any
 import libcellml
 import libsbml
 
-from sbml2cellml import cellml, rust, sbml
+from sbml2cellml import astnodes, cellml, rust, sbml
 from sbml2cellml.metadata import (
     Record,
     apply_event,
@@ -260,6 +260,7 @@ def _apply_records(
         records: the metadata of the elements, by that id.
     """
     elements: dict[str, libsbml.SBase] = {}
+    restored: dict[str, libsbml.Event] = {}
     for cid, kind, sid in mappings:
         if kind == "event":
             # the trigger variable of an event is a parameter as well, the
@@ -267,7 +268,7 @@ def _apply_records(
             record = records.get(cid)
             event: libsbml.Event = model_sbml.getEvent(sid)
             if record is not None and record.event is not None and event is not None:
-                apply_event(event, record.event)
+                restored[cid] = event
             continue
         if cid in elements:
             continue
@@ -281,6 +282,7 @@ def _apply_records(
         if element is not None:
             elements[cid] = element
 
+    _restore_events(model_sbml, records, elements, restored)
     applied: set[str] = set()
     for cid, record in records.items():
         element = elements.get(cid)
@@ -1056,7 +1058,8 @@ def _add_metadata(
             if parameter is not None:
                 elements[variable.id()] = parameter
 
-    _apply_events(records, elements, events or {}, ids, model)
+    restored = _events_by_id(records, events or {}, ids, model)
+    _restore_events(model_sbml, records, elements, restored)
 
     applied: set[str] = set()
     for cid, record in records.items():
@@ -1355,30 +1358,16 @@ def _event_id(test_sid: str, index: int, ids: VariableIds, is_trigger: bool) -> 
     return ids.reserve(f"reset_{index}")
 
 
-def _apply_events(
+def _events_by_id(
     records: dict[str, Record],
-    elements: dict[str, libsbml.SBase],
     events: dict[str, libsbml.Event],
     ids: VariableIds,
     model: libcellml.Model,
-) -> None:
-    """Restore what the resets of an event cannot express.
-
-    The record of the trigger variable of an event holds the delay, the
-    priority and the flags of the event `sbml2cellml` wrote the resets
-    from, which the event of those resets takes again.
-
-    Args:
-        records: the records of the metadata, by the id of the CellML
-            element.
-        elements: the SBML element of every CellML element with an id.
-        events: the event of every group of resets, by the id of its test
-            variable.
-        ids: the ids of the variables of the model.
-        model: the CellML model.
-    """
+) -> dict[str, libsbml.Event]:
+    """Map the CellML ids with event metadata to their converted events."""
+    restored: dict[str, libsbml.Event] = {}
     if not events:
-        return
+        return restored
     for component in _components(model):
         for k in range(component.variableCount()):
             variable = component.variable(k)
@@ -1394,8 +1383,47 @@ def _apply_events(
                     "The event of '%s' has no reset in the model", variable.id()
                 )
                 continue
-            apply_event(event, record.event)
-            elements.setdefault(f"{variable.id()}_event", event)
+            restored[variable.id()] = event
+    return restored
+
+
+def _restore_events(
+    model: libsbml.Model,
+    records: dict[str, Record],
+    elements: dict[str, libsbml.SBase],
+    restored: dict[str, libsbml.Event],
+) -> None:
+    """Restore SBML events and remove their unused CellML indicators.
+
+    Keeping a second piecewise switch at exactly the event time can make
+    a solver report the pre-event state on that output row. Only remove
+    generated indicators identified by the RDF event record. An edited
+    model may still use the indicator in another expression.
+    """
+    if not restored:
+        return
+    indicators: set[str] = set()
+    for cid, event in restored.items():
+        record = records[cid].event
+        assert record is not None
+        apply_event(event, record)
+        parameter = elements.get(cid)
+        if isinstance(parameter, libsbml.Parameter):
+            indicators.add(parameter.getId())
+        elements[cid] = event
+
+    used: set[str] = set()
+    for element in model.getListOfAllElements():
+        if hasattr(element, "getMath"):
+            astnodes.collect_names(element.getMath(), libsbml.AST_NAME, used)
+    for sid in indicators - used:
+        rule = model.getAssignmentRuleByVariable(sid)
+        if (
+            rule is not None
+            and rule.getMath().getType() == libsbml.AST_FUNCTION_PIECEWISE
+        ):
+            model.removeRuleByVariable(sid)
+            model.removeParameter(sid)
 
 
 def _condition_of_a_trigger(

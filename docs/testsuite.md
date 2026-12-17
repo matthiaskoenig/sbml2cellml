@@ -18,13 +18,22 @@ An `sbmlsim` failure means sbmlsim-core itself cannot simulate the case, it says
 | --- | --- | --- | --- | --- | --- |
 | sbmlsim | 1658 | 1656 | 2 | 0 | 99.9% |
 | sbml2cellml | 1658 | 1612 | 46 | 0 | 97.2% |
-| libopencor | 1658 | 1158 | 454 | 46 | 69.8% |
+| libopencor | 1658 | 1160 | 452 | 46 | 70.0% |
 | cellml2sbml | 1658 | 1612 | 0 | 46 | 97.2% |
-| roundtrip | 1658 | 1601 | 11 | 46 | 96.6% |
+| roundtrip | 1658 | 1602 | 10 | 46 | 96.6% |
 
-1010 of the 1158 cases with a passing libopencor stage are informative: the expected results move more than the tolerance band for at least one variable.
+1012 of the 1160 cases with a passing libopencor stage are informative: the expected results move more than the tolerance band for at least one variable.
 
 ## Timings
+
+**Run environment**  Python 3.14.10, libcellml 0.7.2, libopencor 2.20261211.0, matplotlib 3.11.2, numpy 2.5.5, pandas 3.1.2, python-libsbml 5.22.0, sbml2cellml 0.7.0, sbmlsim-core 0.93.0, sbmlsim-sbml 0.93.0.
+
+Each successful conversion contributes one wall time with the default engine selection, including file reads, metadata handling, validation and writing the output. Both the outward and return conversions count, even if a simulation fails. Failed and skipped conversions are excluded.
+
+| Conversion | Models | Median | p95 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| SBML to CellML | 1612 | 81 ms | 610 ms | 40.4 s |
+| CellML to SBML | 1612 | 5.2 ms | 18 ms | 1.0 s |
 
 Wall time of the simulations which pass or fail, measured inside the simulator wrapper in the worker process, so it holds no overhead of the harness. The setup is everything a simulator does with the model before it integrates: reading and converting the file, compiling the model and building the instance. Both simulators cache what they compiled, so a model simulated again in the same process needs no setup; every case here is set up once. Both of them run the model once before the run of the result, so that the generation of the code of a model, which libopencor does when it runs the model the first time, is part of the setup.
 
@@ -35,11 +44,11 @@ The two simulators integrate with the same relative tolerance and with an absolu
 
 | stage | simulator | model | simulations | setup median | integration median | integration p95 | integration slowest | integration total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sbmlsim | sbmlsim-core | SBML model | 1658 | 0.96 ms | 0.07 ms | 0.18 ms | 735 ms | 1.5 s |
-| libopencor | libopencor | CellML model | 1612 | 4.6 ms | 0.06 ms | 0.11 ms | 0.65 ms | 86 ms |
-| roundtrip | sbmlsim-core | roundtrip SBML model | 1611 | 1.1 ms | 0.07 ms | 0.19 ms | 815 ms | 1.7 s |
+| sbmlsim | sbmlsim-core | SBML model | 1658 | 6.6 ms | 0.14 ms | 0.39 ms | 1.6 s | 3.0 s |
+| libopencor | libopencor | CellML model | 1612 | 13 ms | 0.14 ms | 0.30 ms | 6.4 ms | 301 ms |
+| roundtrip | sbmlsim-core | roundtrip SBML model | 1612 | 6.5 ms | 0.15 ms | 0.39 ms | 1.1 s | 2.3 s |
 
-The two simulators integrate the same dynamics for 1158 cases, those whose CellML model reproduces the expected results. libopencor is 1.1 times faster than sbmlsim-core for the median of them and faster for 783; over these cases the medians are 0.07 ms for sbmlsim-core and 0.06 ms for libopencor.
+The two simulators integrate the same dynamics for 1160 cases, those whose CellML model reproduces the expected results. libopencor is 1.1 times slower than sbmlsim-core for the median of them and faster for 391; over these cases the medians are 0.14 ms for sbmlsim-core and 0.15 ms for libopencor.
 
 ## Failure reasons
 
@@ -113,7 +122,7 @@ The cases which fail a stage, grouped by their error: errors which differ only i
 
 ### libopencor
 
-454 of 1658 cases fail.
+452 of 1658 cases fail.
 
 **442 cases, numerical mismatch, the model has events which libopencor does not apply**
 
@@ -575,13 +584,6 @@ The cases which fail a stage, grouped by their error: errors which differ only i
 01592: S exceeds the tolerance by 99.8
 ```
 
-**2 cases, numerical mismatch**
-
-```text
-01279: p1 exceeds the tolerance by 1; p2 exceeds the tolerance by 1; p3 exceeds the tolerance by 1; p4 exceeds the tolerance by 1
-01497: p1 exceeds the tolerance by 1; p2 exceeds the tolerance by 1; p3 exceeds the tolerance by 1; p4 exceeds the tolerance by 1
-```
-
 **2 cases**
 
 ```text
@@ -639,7 +641,6 @@ The test tags of the cases with a numerical mismatch:
 | EventIsNotPersistent, EventIsPersistent, EventUsesTriggerTimeValues, NonConstantParameter, RandomEventExecution | 2 | 00965, 00966 |
 | EventIsNotPersistent, NonConstantParameter | 2 | 00963, 00967 |
 | EventIsPersistent, EventT0Firing, NonConstantParameter | 2 | 01337, 01758 |
-| InitialValueReassigned, L3v2MathML, NonConstantParameter | 2 | 01279, 01497 |
 | InitialValueReassigned, NonConstantParameter | 2 | 01261, 01577 |
 | 0D-Compartment, Amount, EventIsPersistent | 1 | 00422 |
 | Amount, AssignedConstantStoichiometry, AssignedVariableStoichiometry, BoundaryCondition, ConstantSpecies, ConversionFactors, EventIsNotPersistent, EventIsPersistent, EventT0Firing, EventUsesAssignmentTimeValues, EventUsesTriggerTimeValues, HasOnlySubstanceUnits, InitialValueReassigned, LocalParameters, MultiCompartment, NonConstantCompartment, NonConstantParameter, NonUnityCompartment, NonUnityStoichiometry, ReversibleReaction, SpeciesReferenceInMath | 1 | 01000 |
@@ -725,7 +726,7 @@ The test tags of the cases with a numerical mismatch:
 
 ### roundtrip
 
-11 of 1658 cases fail.
+10 of 1658 cases fail.
 
 **7 cases, numerical mismatch, an event whose formulas use a delay is not converted**
 
@@ -744,12 +745,6 @@ The test tags of the cases with a numerical mismatch:
 ```text
 01820: variable time missing in the result
 01821: variable time missing in the result
-```
-
-**1 case**
-
-```text
-01577: SimulationFailure: sbmlsim: IntegrationError: integration failed at t = 10 (flag -13): IDAICFailFlag: The linesearch algorithm failed: step too small or too many backtracks.
 ```
 
 **1 case, numerical mismatch**
@@ -1986,7 +1981,7 @@ The test tags of the cases with a numerical mismatch:
 | 01276 | InitialAssignment, Parameter | pass | pass | pass | pass | pass | no |
 | 01277 | AssignmentRule, CSymbolTime, Parameter | pass | pass | pass | pass | pass | yes |
 | 01278 | AssignmentRule, CSymbolTime, Parameter | pass | pass | pass | pass | pass | yes |
-| 01279 | AssignmentRule, CSymbolTime, Parameter | pass | pass | fail | pass | pass | yes |
+| 01279 | AssignmentRule, CSymbolTime, Parameter | pass | pass | pass | pass | pass | yes |
 | 01280 | AssignmentRule, CSymbolTime, Parameter | pass | pass | pass | pass | pass | yes |
 | 01281 | AssignmentRule, CSymbolTime, Parameter | pass | pass | pass | pass | pass | yes |
 | 01282 | InitialAssignment, Parameter | pass | pass | pass | pass | pass | no |
@@ -2194,7 +2189,7 @@ The test tags of the cases with a numerical mismatch:
 | 01494 | FunctionDefinition, InitialAssignment, Parameter | pass | pass | pass | pass | pass | no |
 | 01495 | AssignmentRule, CSymbolTime, FunctionDefinition, Parameter | pass | pass | pass | pass | pass | yes |
 | 01496 | AssignmentRule, CSymbolTime, FunctionDefinition, Parameter | pass | pass | pass | pass | pass | yes |
-| 01497 | AssignmentRule, CSymbolTime, FunctionDefinition, Parameter | pass | pass | fail | pass | pass | yes |
+| 01497 | AssignmentRule, CSymbolTime, FunctionDefinition, Parameter | pass | pass | pass | pass | pass | yes |
 | 01498 | AssignmentRule, Compartment, InitialAssignment, Parameter, RateRule, Reaction, Species | pass | pass | pass | pass | pass | yes |
 | 01499 | AlgebraicRule, Compartment, Parameter, Reaction, Species | pass | pass | pass | pass | pass | yes |
 | 01500 | AlgebraicRule, Compartment, Parameter, Reaction, Species | pass | pass | pass | pass | pass | yes |
@@ -2252,7 +2247,7 @@ The test tags of the cases with a numerical mismatch:
 | 01574 | AssignmentRule, Compartment, Reaction, Species | pass | pass | pass | pass | pass | yes |
 | 01575 | AlgebraicRule, EventWithDelay, Parameter, RateRule | pass | pass | fail | pass | pass | yes |
 | 01576 | AlgebraicRule, EventWithDelay, Parameter, RateRule | pass | pass | pass | pass | pass | yes |
-| 01577 | AlgebraicRule, CSymbolTime, EventNoDelay, EventPriority, Parameter, RateRule | pass | pass | fail | pass | fail | yes |
+| 01577 | AlgebraicRule, CSymbolTime, EventNoDelay, EventPriority, Parameter, RateRule | pass | pass | fail | pass | pass | yes |
 | 01578 | AlgebraicRule, EventNoDelay, Parameter | pass | pass | fail | pass | pass | no |
 | 01579 | AlgebraicRule, EventWithDelay, Parameter, RateRule | pass | pass | fail | pass | pass | yes |
 | 01580 | AssignmentRule, Compartment, EventWithDelay, Parameter, RateRule, Reaction, Species | pass | pass | fail | pass | pass | yes |
