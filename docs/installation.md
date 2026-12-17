@@ -32,7 +32,7 @@ pip install "sbml2cellml[simulate]"
 
 ### sbmlsim-core { #simulation-with-sbmlsim-core }
 
-sbmlsim-core is available from [pypi](https://pypi.org/project/sbmlsim-core/) and installed with the `simulate` extra. It compiles an SBML model to native code with the C compiler of the machine, which a simulation therefore needs, and simulates it with CVODE of SUNDIALS; wheels support Python 3.12 through 3.15 on Linux (x86_64, aarch64), macOS (Intel, Apple silicon) and Windows (x86_64). Without sbmlsim-core everything except `sbml2cellml.sbmlsim` works.
+sbmlsim-core is available from [pypi](https://pypi.org/project/sbmlsim-core/) and installed with the `simulate` extra. SBML simulations use the `native-c` backend and require a working C compiler. Conversions alone need no compiler. Wheels support Python 3.12 through 3.15 on Linux (x86_64, aarch64), macOS (Intel, Apple silicon) and Windows (x86_64). Without sbmlsim-core everything except `sbml2cellml.sbmlsim` works.
 
 ### libopencor { #simulation-with-libopencor }
 
