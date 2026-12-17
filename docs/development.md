@@ -10,10 +10,12 @@ Two branches are permanent:
   into. The documentation on
   [matthiaskoenig.github.io/sbml2cellml](https://matthiaskoenig.github.io/sbml2cellml)
   is published from it.
-- **`main`** tracks the latest published release. It is fast-forwarded to the
-  released commit by the `sync-main` job of the `CI-CD` workflow after the
-  package went to pypi, so `main` and the newest version on pypi always agree.
-  Nothing is developed on `main` and nothing is merged into it by hand.
+- **`main`** tracks the latest published release.
+  After publication on PyPI, the `sync-main` job checks that its files match
+  the previous tag. It fast-forwards to the new tag when possible. If the
+  histories diverged, it appends a single commit with the tagged files.
+  Rerunning the same release leaves `main` unchanged. Unexpected changes
+  stop the sync for reconciliation through a pull request.
 
 Work happens on short lived branches off `develop`, which GitHub deletes after
 the merge. Releases are tagged on `develop`, see [Release](#release).
@@ -65,7 +67,7 @@ the web interface, so a change to a policy is reviewed like any other change:
 | ruleset                 | applies to | rules                                                                                                                                       |
 | ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `develop.json`          | `develop`  | pull request required, the four checks above, resolved conversations, linear history, no force push, no deletion. **No bypass, for anybody.** |
-| `main.json`             | `main`     | linear history, no force push, no deletion, no bypass. The fast-forward of the release workflow needs none, only a force push or a merge commit would be rejected |
+| `main.json`             | `main`     | linear history, no force push, no deletion, no bypass. The release workflow uses a normal fast-forward push |
 | `tags.json`             | all tags   | a tag cannot be deleted or moved, so a release tag keeps pointing at what was released                                                       |
 
 Changing a policy means changing the json and applying it:
@@ -451,8 +453,8 @@ the release is prepared on a branch and tagged once that pull request is merged:
     wheels of linux (x86_64, aarch64), macOS (universal2) and windows with
     [maturin](https://www.maturin.rs) and the source distribution, publishes
     them to [pypi](https://pypi.org/project/sbml2cellml/), creates the GitHub
-    release from `docs/release-notes/x.y.z.md` and fast-forwards `main` to the
-    tagged commit.
+    release from `docs/release-notes/x.y.z.md` and syncs `main` with the
+    tagged files.
     Check the version before pushing, a tag cannot be moved or deleted
     afterwards.
 

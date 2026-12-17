@@ -214,12 +214,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write  # fast-forward main to the released commit
+      contents: write  # push the release snapshot
     steps:
     - uses: actions/checkout@v7
       with:
-        # a shallow clone cannot be pushed to another branch
+        # Compare main with the previous tag, including after a squash merge.
         fetch-depth: 0
-    - name: Fast-forward main to the release
-      # no --force: the push fails loudly if it would not be a fast-forward
-      run: git push origin HEAD:main
+    - name: Sync main with the published release
+      run: bash scripts/sync_main.sh
