@@ -271,7 +271,9 @@ def run_case(
     cellml_path = work_dir / f"{case.id}.cellml"
     try:
         started = perf_counter()
-        convert_sbml2cellml(case.sbml_path, cellml_path=cellml_path, validate=True)
+        convert_sbml2cellml(
+            case.sbml_path, cellml_path=cellml_path, validate=True, cache=False
+        )
         stages["sbml2cellml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["sbml2cellml"] = StageResult("fail", error_message(err))
@@ -302,7 +304,9 @@ def run_case(
     roundtrip_path = work_dir / f"{case.id}-roundtrip.xml"
     try:
         started = perf_counter()
-        convert_cellml2sbml(cellml_path, sbml_path=roundtrip_path, validate=True)
+        convert_cellml2sbml(
+            cellml_path, sbml_path=roundtrip_path, validate=True, cache=False
+        )
         stages["cellml2sbml"] = StageResult("pass", seconds=perf_counter() - started)
     except Exception as err:
         stages["cellml2sbml"] = StageResult("fail", error_message(err))

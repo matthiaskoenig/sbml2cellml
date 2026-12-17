@@ -340,6 +340,19 @@ Each results file stores the library versions at run time. Both conversion stage
 
 The two pages are generated and committed, and they are rendered from the results files alone: `tests/test_overview.py` renders both of them from the committed `results.json` files and fails when they differ from `docs/benchmarks.md` and `docs/models.md`, so a check which ran without the overview being rerun is caught by the unit tests. Rerun the command after any check wrote new results, and commit the pages and the figures with them.
 
+### BioModels conversion profile
+
+On 2026-12-17 we compared the 0.7.1 wheel with 0.7.2 on 1,053 BioModels entries that converted in both directions. Each of four workers alternated the order of the two builds by model number. Each measured the default file conversion once per build and immediately repeated it on the new build. The timer covered the public Python call, including metadata, validation and writing files. The CellML, RDF and returned SBML files matched byte for byte.
+
+| Direction | 0.7.1 median | First call median | Calls at least 500 ms (0.7.1 to first call) | Slowest repeat |
+| --- | ---: | ---: | ---: | ---: |
+| SBML to CellML | 23.6 ms | 24.5 ms | 19 to 20 | 194 ms |
+| CellML to SBML | 10.8 ms | 5.5 ms | 19 to 2 | 360 ms |
+
+The largest reverse improvement came from avoiding warning-only unit analysis. On BIOMD0000000496 the first conversion back to SBML fell from 8.19 s to 280 ms. The two remaining slow reverse conversions, BIOMD0000001096 and BIOMD0000001098, fall back to Python for an unsupported MathML operator. Both require libCellML analysis. On BIOMD0000001096 that analysis also took about 3 s of the first forward conversion. In a separate run of the 20 slow forward conversions, analysis accounted for 79% of their combined time. [libCellML issue #1560](https://github.com/cellml/libcellml/issues/1560) includes a single-component reproducer and possible optimizations.
+
+The comparison used Linux x86-64, Python 3.14.10, python-libsbml 5.22.0, libcellml 0.7.2 and sbmlsim-sbml 0.93.0. These measurements are separate from the published collection reports. The SBML Test Suite, BioModels and Physiome benchmarks pass `cache=False` to both converters to measure each conversion in full.
+
 ## Rust workspace { #rust }
 
 [Issue #68](https://github.com/matthiaskoenig/sbml2cellml/issues/68) moves the reader and the converter to rust, so that a conversion is fast and runs in a browser next to [sbmlsim-core](https://matthiaskoenig.github.io/sbmlsim-core/), whose compiler takes SBML text and whose engine is WebAssembly: a CellML model converted to SBML in the browser is simulated there without a server. The reader and the conversion of CellML to SBML are there, and the python package converts with them: `sbml2cellml._rust` is the module of `crates/python`, which maturin builds into the wheel, and `convert_cellml2sbml` takes the engine to use (`auto` by default, see [Conversion](conversion.md#engines)). libcellml stays for what the rust converter does not do - the hierarchical conversion and the imports of a document, which it flattens before the rust converter reads it - and libsbml reads the SBML text the conversion writes, validates it and writes the file.
