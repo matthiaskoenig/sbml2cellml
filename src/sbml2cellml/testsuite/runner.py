@@ -222,7 +222,14 @@ def run_case(
         if model is None:
             raise ValueError("no model in the SBML file")
         quantities = species_quantities(model)
-        compartments = [c.getId() for c in model.getListOfCompartments()]
+        # Only transfer compartment sizes needed for amount conversions.
+        compartments = [
+            compartment
+            for variable, (in_amount, compartment) in quantities.items()
+            if variable in settings.variables
+            and in_amount != (variable in settings.amount)
+        ]
+        converted_columns = list(dict.fromkeys([*settings.variables, *compartments]))
     except Exception as err:
         message = f"setup: {error_message(err)}"
         stages = {stage: StageResult("fail", message) for stage in STAGES}
@@ -281,6 +288,7 @@ def run_case(
                 libopencor,
                 "simulate_cellml",
                 cellml_path=str(cellml_path),
+                selections=converted_columns,
                 start=settings.start,
                 end=settings.end,
                 steps=settings.steps,
@@ -306,14 +314,11 @@ def run_case(
         stages["roundtrip"] = StageResult("skip", "sbmlsim failed")
     else:
         try:
-            roundtrip_selections = list(
-                dict.fromkeys([*settings.variables, *compartments])
-            )
             result = simulate_stage(
                 sbmlsim,
                 "simulate_sbml",
                 sbml=roundtrip_path.read_text(encoding="utf-8"),
-                selections=roundtrip_selections,
+                selections=converted_columns,
                 start=settings.start,
                 end=settings.end,
                 steps=settings.steps,

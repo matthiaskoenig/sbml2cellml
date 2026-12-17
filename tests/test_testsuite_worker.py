@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from sbml2cellml.testsuite.worker import (
@@ -26,6 +27,8 @@ def test_simulate_sbml_in_worker() -> None:
             end=5.0,
             steps=50,
         )
+    assert isinstance(result["rows"], np.ndarray)
+    assert result["collect_seconds"] >= 0.0
     df = frame(result)
     assert list(df.columns) == ["time", "S1", "S2"]
     assert len(df) == 51
@@ -79,6 +82,8 @@ def test_simulate_cellml_in_worker() -> None:
             end=10.0,
             steps=5,
         )
+    assert isinstance(result["rows"], np.ndarray)
+    assert result["collect_seconds"] >= 0.0
     df = frame(result)
     assert list(df.columns) == ["t", "m", "alpha"]
     assert len(df) == 6

@@ -197,12 +197,13 @@ def test_run_timecourse_fills_the_timings(tmp_path: Path) -> None:
     path = write_sbml(tmp_path / "simple.xml", simple_model("timed"))
     timings: dict[str, float] = {}
     run_timecourse(path, ["S1"], end=1.0, steps=10, timings=timings)
-    assert sorted(timings) == ["setup", "simulate"]
+    assert sorted(timings) == ["collect", "setup", "simulate"]
     assert timings["setup"] > 0.0
     assert timings["simulate"] > 0.0
+    assert timings["collect"] > 0.0
     cached: dict[str, float] = {}
     run_timecourse(path, ["S1"], end=1.0, steps=10, timings=cached)
-    assert sorted(cached) == ["setup", "simulate"]
+    assert sorted(cached) == ["collect", "setup", "simulate"]
     # the second run takes the model from the cache of `load_model`, which
     # `test_load_model_caches_the_compiled_model` asserts; the wall time of
     # a cache hit is too small to compare with a compilation under load

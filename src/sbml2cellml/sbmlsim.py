@@ -354,10 +354,10 @@ def run_timecourse(
             first time.
         units: filled with the units of every column when a dictionary is
             given, by the name of the column (`_column_units`).
-        timings: filled with the wall time of the phases when given:
-            `setup` is the conversion, the compilation and the loading of
-            the model (nothing of it when the model is in the cache of
-            `load_model`) and `simulate` the integration.
+        timings: wall times in seconds. `setup` includes loading, request
+            preparation, the optional warmup and instance creation.
+            `simulate` covers the native call including its result array.
+            `collect` covers the frame and requested units.
         base_path: directory the `source` of an external model definition
             of a hierarchical model is resolved from; the directory of the
             file when `sbml` is a path.
@@ -420,4 +420,6 @@ def run_timecourse(
     if units is not None:
         units.clear()
         units.update(_column_units(text, list(frame.columns)))
+    if timings is not None:
+        timings["collect"] = time.perf_counter() - simulated
     return frame
