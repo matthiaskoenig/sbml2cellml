@@ -28,6 +28,10 @@ def benchmark_versions(*, simulation: bool = True) -> dict[str, str]:
         "Python": platform.python_version(),
         **{p: version(p) for p in packages},
     }
+    if simulation:
+        from sbml2cellml.sbmlsim import MODEL_BACKEND
+
+        versions["backend"] = MODEL_BACKEND
     # The Rust reader is built into the extension. Source builds have a lockfile.
     lock = Path(__file__).resolve().parents[3] / "Cargo.lock"
     if lock.is_file() and (lock.parent / "crates/tocellml").is_dir():

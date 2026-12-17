@@ -17,9 +17,11 @@ from sbml2cellml.sbmlsim import (
     compilable_sbml,
     load_model,
     run_timecourse,
+    runtime,
     solver_settings,
     state_scale,
 )
+from sbml2cellml.testsuite.results import benchmark_versions
 from tests.conftest import MODELS_DIR
 from tests.sbml_models import simple_model, small_compartment_model, write_sbml
 
@@ -154,6 +156,13 @@ def test_state_scale_of_a_model_with_states_of_one(tmp_path: Path) -> None:
     assert state_scale(model) == pytest.approx(4.0)
 
 
+def test_native_backend() -> None:
+    """Simulation reports identify the backend used by the runtime."""
+    assert runtime().backend == "native-c"
+    assert benchmark_versions()["backend"] == runtime().backend
+    assert "backend" not in benchmark_versions(simulation=False)
+
+
 def test_load_model_caches_the_compiled_model(tmp_path: Path) -> None:
     """The same text gives the same loaded model, a changed one a new model."""
     path = write_sbml(tmp_path / "simple.xml", simple_model())
@@ -197,12 +206,13 @@ def test_run_timecourse_fills_the_timings(tmp_path: Path) -> None:
     path = write_sbml(tmp_path / "simple.xml", simple_model("timed"))
     timings: dict[str, float] = {}
     run_timecourse(path, ["S1"], end=1.0, steps=10, timings=timings)
-    assert sorted(timings) == ["setup", "simulate"]
+    assert sorted(timings) == ["collect", "setup", "simulate"]
     assert timings["setup"] > 0.0
     assert timings["simulate"] > 0.0
+    assert timings["collect"] > 0.0
     cached: dict[str, float] = {}
     run_timecourse(path, ["S1"], end=1.0, steps=10, timings=cached)
-    assert sorted(cached) == ["setup", "simulate"]
+    assert sorted(cached) == ["collect", "setup", "simulate"]
     # the second run takes the model from the cache of `load_model`, which
     # `test_load_model_caches_the_compiled_model` asserts; the wall time of
     # a cache hit is too small to compare with a compilation under load

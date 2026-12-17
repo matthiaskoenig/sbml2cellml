@@ -79,7 +79,7 @@ If you have any questions or issues please [open an issue](https://github.com/ma
 
 If you use `sbml2cellml` please cite the archived software on [Zenodo](https://doi.org/10.5281/zenodo.22829187):
 
-> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.6.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25153731
+> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.7.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25320275
 
 ```bibtex
 @software{konig_sbml2cellml,
@@ -87,10 +87,10 @@ If you use `sbml2cellml` please cite the archived software on [Zenodo](https://d
   title     = {sbml2cellml: conversion of SBML models to CellML},
   year      = {2026},
   month     = dec,
-  version   = {0.6.3},
+  version   = {0.7.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25153731},
-  url       = {https://doi.org/10.5281/zenodo.25153731},
+  doi       = {10.5281/zenodo.25320275},
+  url       = {https://doi.org/10.5281/zenodo.25320275},
 }
 ```
 

@@ -390,9 +390,10 @@ def test_plot_timecourse() -> None:
 def test_run_timecourse_fills_the_timings() -> None:
     timings: dict[str, float] = {}
     run_timecourse(TEST_MODEL_PATH, end=10.0, steps=10, timings=timings)
-    assert sorted(timings) == ["setup", "simulate"]
+    assert sorted(timings) == ["collect", "setup", "simulate"]
     assert timings["setup"] > 0.0
     assert timings["simulate"] > 0.0
+    assert timings["collect"] > 0.0
 
 
 def test_run_timecourse_scales_the_absolute_tolerance(tmp_path: Path) -> None:
@@ -454,3 +455,20 @@ def test_the_model_as_a_document() -> None:
     df = run_timecourse(text, ["m"], end=10.0, steps=5)
     from_file = run_timecourse(TEST_MODEL_PATH, ["m"], end=10.0, steps=5)
     np.testing.assert_allclose(df["m"], from_file["m"])
+
+
+def test_selected_columns_preserve_order_units_and_duplicates() -> None:
+    """Only materialize requested data, even when the time is requested too."""
+    units = {"old": "stale"}
+    df = run_timecourse(TEST_MODEL_PATH, ["alpha", "t", "m", "m"], units=units)
+    assert list(df.columns) == ["t", "alpha", "m", "m"]
+    assert units == {"t": "second", "alpha": "per_second", "m": "kilogram"}
+    np.testing.assert_array_equal(df.iloc[:, 2], df.iloc[:, 3])
+    assert list(run_timecourse(TEST_MODEL_PATH, []).columns) == ["t"]
+
+
+def test_selected_steady_state_broadcasts_one_value(tmp_path: Path) -> None:
+    path = tmp_path / "steady.cellml"
+    write_model(algebraic_model(), path)
+    result = run_timecourse(path, ["b"], start=2, end=4, steps=2)
+    assert result.to_dict("list") == {"time": [2, 3, 4], "b": [4, 4, 4]}
