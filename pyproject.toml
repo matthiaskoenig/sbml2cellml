@@ -6,10 +6,10 @@ build-backend = "maturin"
 
 [project]
 name = "sbml2cellml"
-version = "0.6.2"
+version = "0.7.0"
 description = "sbml2cellml converts between SBML and CellML."
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -22,7 +22,10 @@ classifiers = [
 	"Development Status :: 3 - Alpha",
 	"Intended Audience :: Science/Research",
 	"Operating System :: OS Independent",
+	"Programming Language :: Python :: 3.12",
+	"Programming Language :: Python :: 3.13",
 	"Programming Language :: Python :: 3.14",
+	"Programming Language :: Python :: 3.15",
 	"Programming Language :: Python :: Implementation :: CPython",
 	"Topic :: Scientific/Engineering",
 	"Topic :: Scientific/Engineering :: Bio-Informatics",
@@ -37,7 +40,7 @@ keywords = [
 ]
 dependencies = [
 	# SBML reading and formula parsing
-	"python-libsbml>=5.21.2",
+	"python-libsbml>=5.22.0",
 	# CellML model building, printing and validation
 	"libcellml>=0.7.2",
 	# console output of scripts and the CLI
@@ -49,29 +52,29 @@ dependencies = [
 # (`sbml2cellml.simulate`) and of SBML models with sbmlsim-core
 # (`sbml2cellml.sbmlsim`), results and plots
 simulate = [
-	"libopencor>=1.20261113.0",
-	"sbmlsim-core>=0.87.0",
-	"pandas>=3.0.5",
-	"matplotlib>=3.11.1",
+	"libopencor>=2.20261211.0",
+	"sbmlsim-core>=0.93.0",
+	"pandas>=3.1.2",
+	"matplotlib>=3.11.2",
 ]
 # the SBML test suite harness: requests for the download of the models of
 # BioModels, the cases of the suite are fetched with git
 testsuite = [
 	"sbml2cellml[simulate]",
-	"requests>=2.32",
+	"requests>=2.34.2",
 ]
 dev = [
 	"sbml2cellml[testsuite]",
-	"bump-my-version>=1.5.1",
-	"ruff>=0.16.6",
-	"pre-commit>=4.6.2",
-	"ty>=0.0.108",
-	"tox>=4.61.2",
-	"tox-uv>=1.20",
-	"pytest>=9.1.1",
-	"pytest-xdist>=3.8",
-	"zensical>=0.0.60",
-	"mkdocstrings-python>=2.0.8",
+	"bump-my-version>=1.8.8",
+	"ruff>=0.17.7",
+	"pre-commit>=4.7.0",
+	"ty>=1.4.0",
+	"tox>=4.69.1",
+	"tox-uv>=1.39.3",
+	"pytest>=9.2.0",
+	"pytest-xdist>=3.9.0",
+	"zensical>=0.1.6",
+	"mkdocstrings-python>=2.0.11",
 ]
 
 [project.scripts]
@@ -102,6 +105,8 @@ manifest-path = "crates/python/Cargo.toml"
 # so its metadata follows a version bump and the module follows the crates
 cache-keys = [
 	{ file = "pyproject.toml" },
+	{ file = "Cargo.toml" },
+	{ file = "Cargo.lock" },
 	{ file = "src/sbml2cellml/__init__.py" },
 	{ file = "crates/**/*.rs" },
 	{ file = "crates/**/Cargo.toml" },

@@ -103,16 +103,6 @@ class EventRecord:
     #: whether the assignments take the values of the time of the trigger
     use_values_from_trigger_time: bool = True
 
-    def __bool__(self) -> bool:
-        """Whether the event has anything a reset cannot express."""
-        return bool(
-            self.delay
-            or self.priority
-            or not self.persistent
-            or not self.initial_value
-            or not self.use_values_from_trigger_time
-        )
-
 
 @dataclass(frozen=True)
 class Record:
@@ -264,7 +254,9 @@ def element_record(element: libsbml.SBase) -> Record:
         sbo=element.getSBOTermID() if element.isSetSBOTerm() else "",
         terms=_terms(element),
         is_model=isinstance(element, libsbml.Model),
-        event=event if event else None,
+        # Even an event with default flags identifies a generated reset
+        # indicator that can be retired when the event is restored.
+        event=event,
     )
 
 

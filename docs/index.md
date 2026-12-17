@@ -164,7 +164,7 @@ The sliders set the first parameters of the model, the same values on both sides
 - the same check for the manually curated models of [BioModels](https://www.biomodels.org), results on the [BioModels](biomodels.md) page
 - the same check for the CellML models of the [Physiome Model Repository](https://models.physiomeproject.org), from the CellML side, results on the [Physiome](physiome.md) page
 - an overview of which models of the three checks work, on the [Models](models.md) page
-- the wall time of the two simulators over the same models, on the [Benchmarks](benchmarks.md) page
+- conversion time histograms in both directions and simulation times over the same models, on the [Benchmarks](benchmarks.md) page
 
 ## Quickstart
 
@@ -234,18 +234,18 @@ The [release notes](release-notes/index.md) list the changes of every version.
 
 If you use `sbml2cellml` please cite the archived software on [Zenodo](https://doi.org/10.5281/zenodo.22829187):
 
-> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.4.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23554440
+> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.6.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25153731
 
 ```bibtex
 @software{konig_sbml2cellml,
   author    = {König, Matthias},
   title     = {sbml2cellml: conversion of SBML models to CellML},
   year      = {2026},
-  month     = oct,
-  version   = {0.4.3},
+  month     = dec,
+  version   = {0.6.3},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.23554440},
-  url       = {https://doi.org/10.5281/zenodo.23554440},
+  doi       = {10.5281/zenodo.25153731},
+  url       = {https://doi.org/10.5281/zenodo.25153731},
 }
 ```
 

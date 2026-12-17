@@ -2,6 +2,10 @@
 
 `sbml2cellml` converts in both directions: [SBML to CellML](#sbml-to-cellml) and [CellML to SBML](#cellml-to-sbml). What cannot be converted yet is listed in the [conversion issues](conversion-issues.md).
 
+The [conversion histograms](benchmarks.md#conversion-times) include validation and file I/O. The engine comparisons below use the fastest of three runs per model with validation and metadata disabled. The Rust engine returns a library object to Python. The separate Rust measurement converts text to text.
+
+**Benchmark versions**  sbml2cellml 0.7.0, Python 3.14.10, python-libsbml 5.22.0, libcellml 0.7.2, sbmlsim-sbml 0.93.0 and Matplotlib 3.11.2.
+
 ## SBML to CellML
 
 ### Python
@@ -68,9 +72,9 @@ model = convert_sbml2cellml(Path("model.xml"), engine="python")
 
 The rust conversion also gives the SBML element of every element of the CellML model which stands for one, so both engines write the same metadata next to the same ids. A hierarchical model is flattened with libsbml before the rust converter reads it, since the crates know no package; what the rust converter refuses is a formula CellML cannot express (a `delay`, a `factorial` of a variable, a `rateOf` the conversion cannot replace), which the python engine refuses as well, so `auto` refuses such a model instead of writing a document libcellml cannot read.
 
-Of the 1692 cases of the SBML test suite, 1528 are converted by both engines and 1526 of them give the same CellML model; of the 1075 models of the BioModels check, 1063 are converted by both and 1061 give the same model (`scripts/sbml2cellml_parity.py`, see [development](development.md#rust)).
+Of the 1692 cases of the SBML test suite, 1636 are converted by both engines and 1619 of them give the same CellML model; of the 1075 models of the BioModels check, 1063 are converted by both and 1061 give the same model (`scripts/sbml2cellml_parity.py`, see [development](development.md#rust)).
 
-The rust engine converts the median model of the BioModels check twice as fast as the python engine, which libsbml and libcellml dominate: the API reads the document with libsbml and parses the CellML text of the conversion with libcellml, which together take more than the conversion. The gain grows with the model, up to 214 times over that corpus, and the conversion alone, which is what a browser runs, is 21 times faster for the median model.
+On 1,068 SBML files with timings for all three paths, the median per-model speedup over Python was 2x for the Rust engine and 24x for Rust text conversion. The Python API reads SBML with libSBML and parses the converted CellML with libCellML.
 
 ![Conversion time of the two engines](images/convert_benchmark_cellml.svg#only-light)
 ![Conversion time of the two engines](images/convert_benchmark_cellml_dark.svg#only-dark)
@@ -90,6 +94,8 @@ The RDF is the one of SBML annotations, written and parsed by libsbml, so an ann
 | history | `dcterms:creator` (vCard 4), `dcterms:created`, `dcterms:modified` |
 
 The elements with metadata are the ones with a CellML element: the model, compartments, species, parameters, local parameters, species references with an id, reactions (the variable of the rate) and unit definitions. [`convert_cellml2sbml`](#cellml-to-sbml) reads the file back, so the metadata survives the roundtrip; the [roundtrip example](roundtrip.md) shows the files.
+
+An event record identifies the generated trigger variable even when every flag has its default value. When the original event is restored, the converter removes the indicator equation and parameter unless another expression still uses them. This avoids a second discontinuity at the event time.
 
 The file also carries what a reset of CellML cannot express, under the subject of the trigger variable of the event, in the namespace of this project (`https://matthiaskoenig.github.io/sbml2cellml/rdf#`):
 
@@ -171,7 +177,7 @@ doc = convert_cellml2sbml(Path("model.cellml"), engine="python")
 
 The metadata of a conversion next to the CellML file (`<stem>.rdf`) is applied by both engines: the rust conversion gives the SBML element of every CellML element with an id, which the record of that id is applied to.
 
-The rust engine converts a model about 48 times faster than the python engine (the median over the models of the [Physiome](physiome.md) selection; the conversion alone, without the libsbml document the python API returns, 288 times), and it converts models the analyser of libcellml refuses, 24 of the 101 models of that selection. A document whose components are imported is flattened with libcellml before the rust converter reads it, since the crates resolve no import and read no file.
+On 69 CellML files with timings for all three paths, the median per-model speedup over Python was 48x for the Rust engine and 337x for Rust text conversion. The [development guide](development.md#rust) describes the corpus and the separate checks of converter agreement. A document whose components are imported is flattened with libcellml before the rust converter reads it, since the crates resolve no import and read no file.
 
 ![Conversion time of the two engines](images/convert_benchmark.svg#only-light)
 ![Conversion time of the two engines](images/convert_benchmark_dark.svg#only-dark)
@@ -232,4 +238,4 @@ The other direction, an SBML model with `comp` submodels, is flattened before it
 - A system of coupled implicit equations (`x + y = 4`, `x - y = 2`) becomes two algebraic rules with the rust engine, which needs no guess; libcellml cannot analyse such a model, so the python engine raises `CellML2SBMLConversionError`, as it does for an external variable.
 - The rust engine writes no hierarchical model, and it refuses an operator SBML does not have, units the model does not define, an imported component and rate equations which give each other's rate; `auto` converts such a model with the python engine.
 - New base units other than `item` have no SBML counterpart and are `dimensionless`, with a warning.
-- A reset triggers on the equality of the test variable and the test value. A continuous simulator detects the equality only when the test variable crosses the test value at an integrator step, so a reset may not fire in SBML simulators; the roundtrip harness reports this per model. libopencor 1.20261113.0 applies no reset at all, so the CellML side of such a model integrates as if it had none.
+- A reset triggers on the equality of the test variable and the test value. A continuous simulator detects the equality only when the test variable crosses the test value at an integrator step, so a reset may not fire in SBML simulators; the roundtrip harness reports this per model. libopencor 2.20261211.0 applies no reset at all, so the CellML side of such a model integrates as if it had none.

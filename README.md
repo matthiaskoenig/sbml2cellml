@@ -23,7 +23,7 @@ Features include
 - the same check for the manually curated models of [BioModels](https://www.biomodels.org), results on the [BioModels](https://matthiaskoenig.github.io/sbml2cellml/biomodels/) page
 - the same check for the CellML models of the [Physiome Model Repository](https://models.physiomeproject.org), from the CellML side, results on the [Physiome](https://matthiaskoenig.github.io/sbml2cellml/physiome/) page
 - an overview of which models of the three checks work, on the [Models](https://matthiaskoenig.github.io/sbml2cellml/models/) page
-- the wall time of the two simulators over the same models, on the [Benchmarks](https://matthiaskoenig.github.io/sbml2cellml/benchmarks/) page
+- conversion time histograms in both directions and simulation times over the same models, on the [Benchmarks](https://matthiaskoenig.github.io/sbml2cellml/benchmarks/) page
 
 ```bash
 pip install sbml2cellml
@@ -58,7 +58,14 @@ The curated CellML models of the [Physiome Model Repository](https://models.phys
 </picture>
 
 # Models and benchmarks
-The [Models](https://matthiaskoenig.github.io/sbml2cellml/models/) page lists every model of the three checks with the stages it passes, so which models work is visible in one table. The [Benchmarks](https://matthiaskoenig.github.io/sbml2cellml/benchmarks/) page compares the two simulators over the models both of them run: the integration time of libopencor against the integration time of sbmlsim-core, and the median setup of each of them per check.
+The [Models](https://matthiaskoenig.github.io/sbml2cellml/models/) page lists the stages each model passes. The [Benchmarks](https://matthiaskoenig.github.io/sbml2cellml/benchmarks/) page shows conversion times in both directions and compares simulator setup and integration times. The histograms include validation, metadata and file I/O. Dashed lines mark medians.
+
+**Benchmark versions**  sbml2cellml 0.7.0, Python 3.14.10, python-libsbml 5.22.0, libcellml 0.7.2, sbmlsim-sbml 0.93.0, sbmlsim-core 0.93.0, libopencor 2.20261211.0, NumPy 2.5.5, pandas 3.1.2 and Matplotlib 3.11.2.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/matthiaskoenig/sbml2cellml/develop/docs/images/benchmarks_conversion_dark.svg">
+  <img alt="SBML to CellML and CellML to SBML conversion times by collection" src="https://raw.githubusercontent.com/matthiaskoenig/sbml2cellml/develop/docs/images/benchmarks_conversion.svg">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/matthiaskoenig/sbml2cellml/develop/docs/images/benchmarks_dark.svg">
@@ -72,18 +79,18 @@ If you have any questions or issues please [open an issue](https://github.com/ma
 
 If you use `sbml2cellml` please cite the archived software on [Zenodo](https://doi.org/10.5281/zenodo.22829187):
 
-> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.4.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23554440
+> König, M. (2026). *sbml2cellml: conversion of SBML models to CellML* (Version 0.6.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25153731
 
 ```bibtex
 @software{konig_sbml2cellml,
   author    = {König, Matthias},
   title     = {sbml2cellml: conversion of SBML models to CellML},
   year      = {2026},
-  month     = oct,
-  version   = {0.4.3},
+  month     = dec,
+  version   = {0.6.3},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.23554440},
-  url       = {https://doi.org/10.5281/zenodo.23554440},
+  doi       = {10.5281/zenodo.25153731},
+  url       = {https://doi.org/10.5281/zenodo.25153731},
 }
 ```
 

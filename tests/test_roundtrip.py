@@ -14,7 +14,7 @@ import pytest
 from sbml2cellml import convert_cellml2sbml, convert_sbml2cellml
 from sbml2cellml.sbml import document_to_string
 from tests.conftest import MODELS_DIR, TEST_MODEL_PATH
-from tests.sbml_models import simple_model, write_sbml
+from tests.sbml_models import event_model, simple_model, write_sbml
 from tests.simulators import simulate_sbml
 
 pytest.importorskip("sbmlsim_core")
@@ -110,6 +110,23 @@ def test_roundtrip_simple_model(tmp_path: Path) -> None:
     )
     assert expected[0, 0] == 10.0 and expected[-1, 0] < 1.0  # S1 really decays
     np.testing.assert_allclose(result, expected, rtol=1e-4, atol=1e-8)
+
+
+def test_output_at_the_event_time_survives_roundtrip(tmp_path: Path) -> None:
+    """The output at a time >= threshold trigger includes the assignment."""
+    model = event_model()
+    model.getParameter("k1").setConstant(False)
+    model.getEvent(0).getTrigger().setMath(libsbml.parseL3Formula("time >= 10"))
+    path = write_sbml(tmp_path / "event.xml", model)
+    cellml = tmp_path / "event.cellml"
+    convert_sbml2cellml(path, cellml)
+    doc = convert_cellml2sbml(cellml)
+    expected = simulate_sbml(path.read_text(), ["k1"], start=0.0, end=20.0, steps=20)
+    actual = simulate_sbml(
+        document_to_string(doc), ["k1"], start=0.0, end=20.0, steps=20
+    )
+    assert expected[9, 0] != expected[10, 0] == 2.0
+    np.testing.assert_array_equal(actual, expected)
 
 
 def test_the_two_simulators_take_the_same_call() -> None:

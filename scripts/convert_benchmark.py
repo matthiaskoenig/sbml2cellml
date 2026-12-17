@@ -49,11 +49,13 @@ from typing import Literal, get_args
 
 from matplotlib.figure import Figure
 
-from sbml2cellml import rust
+from sbml2cellml import __version__, rust
 from sbml2cellml.cellml2sbml import convert_cellml2sbml
 from sbml2cellml.physiome.models import model_path, read_selection
 from sbml2cellml.sbml2cellml import convert_sbml2cellml
-from sbml2cellml.testsuite.figure import DARK, LIGHT, write_variants
+from sbml2cellml.testsuite.cases import cache_dir
+from sbml2cellml.testsuite.figure import DARK, LIGHT, label_versions, write_variants
+from sbml2cellml.testsuite.results import benchmark_versions
 
 REPO = Path(__file__).parent.parent
 #: the CellML fixtures of the repository
@@ -73,11 +75,8 @@ FIGURES: dict[str, Path] = {
 }
 #: the measurements of every direction
 RESULTS: dict[str, Path] = {
-    "cellml2sbml": Path.home() / ".cache" / "sbml2cellml" / "convert_benchmark.json",
-    "sbml2cellml": Path.home()
-    / ".cache"
-    / "sbml2cellml"
-    / "convert_benchmark_cellml.json",
+    "cellml2sbml": cache_dir() / "convert_benchmark.json",
+    "sbml2cellml": cache_dir() / "convert_benchmark_cellml.json",
 }
 #: what the size of a model is in every direction, for the figure
 SIZES: dict[str, str] = {
@@ -221,6 +220,7 @@ def render(
     measurements: list[Measurement],
     size: str = SIZES["cellml2sbml"],
     dark: bool = False,
+    versions: dict[str, str] | None = None,
 ) -> Figure:
     """Render the figure of the benchmark.
 
@@ -235,6 +235,7 @@ def render(
         size: what the size of a model is, the label of the x axis of the
             right panel (`SIZES`).
         dark: whether the figure is for a dark background.
+        versions: library versions recorded at measurement time.
 
     Returns:
         The figure with a transparent background.
@@ -349,6 +350,7 @@ def render(
         borderaxespad=0.2,
         scatterpoints=1,
     )
+    label_versions(fig, theme, versions or {})
     return fig
 
 
@@ -434,16 +436,33 @@ def main(argv: list[str] | None = None) -> int:
             + (f"{speedup:.0f}x faster" if speedup else "one engine only"),
             file=sys.stderr,
         )
+    versions = {"sbml2cellml": __version__, **benchmark_versions(simulation=False)}
+    print(", ".join(f"{name} {number}" for name, number in versions.items()))
     results = RESULTS[direction]
     results.parent.mkdir(parents=True, exist_ok=True)
     results.write_text(
-        json.dumps([asdict(m) for m in measurements], indent=2) + "\n",
+        json.dumps(
+            {
+                "versions": versions,
+                "direction": direction,
+                "repeats": args.repeats,
+                "measurements": [asdict(m) for m in measurements],
+            },
+            indent=2,
+        )
+        + "\n",
         encoding="utf-8",
     )
     report(measurements, SIZE[direction])
     if not args.no_figure:
         figure = FIGURES[direction]
-        write_variants(render, figure, measurements=measurements, size=SIZES[direction])
+        write_variants(
+            render,
+            figure,
+            measurements=measurements,
+            size=SIZES[direction],
+            versions=versions,
+        )
         print(f"figure written to {figure}")
     return 0
 

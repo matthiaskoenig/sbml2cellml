@@ -40,7 +40,7 @@ pip install "sbml2cellml[simulate]"
 
 ## SBML with sbmlsim-core
 
-[`sbml2cellml.sbmlsim`](api/sbmlsim.md) runs a uniform timecourse of an SBML model. sbmlsim-core compiles the model to native code and simulates it with its engine:
+[`sbml2cellml.sbmlsim`](api/sbmlsim.md) runs a uniform timecourse of an SBML model. sbmlsim-core compiles the model to native code with the C compiler of the machine and simulates it with its engine (CVODE of SUNDIALS):
 
 ```python
 from pathlib import Path
@@ -55,11 +55,11 @@ The first argument is the path of an SBML file or the document as a string, the 
 
 The converted CellML model has one variable per compartment, parameter and species, named by the SBML id, where a species is a concentration unless it has `hasOnlySubstanceUnits` (a species in concentration whose compartment changes in time has the additional variable `<species>_amount`), so selecting `[S1]` gives the column which the CellML variable `S1` is compared with.
 
-The compiler of sbmlsim-core reads SBML level 3 and refuses a required package it does not support (e.g., `spatial`): a level 1 or 2 model is converted to level 3 version 2 with libsbml and a model which requires the `comp` package is flattened, both by `run_timecourse` itself (`compilable_sbml`). libsbml refuses the strict conversion of a model over issues which have no mathematics, e.g., the `outside` attribute of a compartment of level 2 or inconsistent units; the conversion is then repeated without the strict check and the issues are logged as a warning. A model it cannot compile or integrate raises an error of sbmlsim-core; without sbmlsim-core the import of `sbml2cellml.sbmlsim` works and `run_timecourse` raises an `ImportError` with the installation hint.
+The compiler of sbmlsim-core reads flat SBML level 3 without a required package: a level 1 or 2 model is converted to level 3 version 2 with libsbml and a model which requires the `comp` package is flattened, both by `run_timecourse` itself (`compilable_sbml`). libsbml refuses the strict conversion of a model over issues which have no mathematics, e.g., the `outside` attribute of a compartment of level 2 or inconsistent units; the conversion is then repeated without the strict check and the issues are logged as a warning. A model it cannot compile or integrate raises an error of sbmlsim-core; without sbmlsim-core the import of `sbml2cellml.sbmlsim` works and `run_timecourse` raises an `ImportError` with the installation hint.
 
 The states of the solver are the amounts of the species, so a model with a small compartment has small states: a species with the concentration 1 in a compartment of 1e-13 litre has the amount 1e-13, far below an absolute tolerance of 1e-12, and CVODE accepts any trajectory of it. `run_timecourse` therefore multiplies the absolute tolerance with the smallest initial value of a state when it is below one (`state_scale` over the states of the compiled model), as roadrunner does; `scale_tolerance=False` switches it off.
 
-`load_model` keeps every model it compiled by the hash of its SBML text (`MODEL_CACHE_SIZE`, 16), so simulating the same model again neither converts it with libsbml nor compiles it a second time; the model is compiled once to native code and loaded into the runtime of the process. The simulation itself runs on an instance of its own, so a cached model never carries state from one simulation into the next. `timings` takes the wall time of the two phases when a dictionary is given:
+`load_model` keeps every model it compiled by the hash of its SBML text (`MODEL_CACHE_SIZE`, 16), so simulating the same model again neither converts it with libsbml nor compiles it a second time; the native library of the model is cached by the runtime of sbmlsim-core across processes and reused when the source, the C compiler and the options match. The simulation itself runs on an instance of its own, so a cached model never carries state from one simulation into the next. `timings` takes the wall time of the two phases when a dictionary is given:
 
 ```python
 timings: dict[str, float] = {}
