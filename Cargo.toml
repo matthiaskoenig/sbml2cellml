@@ -34,7 +34,7 @@ repository = "https://github.com/matthiaskoenig/sbml2cellml"
 pyo3 = { version = "0.30.1", features = ["abi3-py312"] }
 # the reader of SBML of sbmlsim-core, which reads every level and version
 # into the model of level 3
-sbml = { package = "sbmlsim-sbml", version = "0.93.0" }
+sbml = { package = "sbmlsim-sbml", version = "0.100.0" }
 roxmltree = "0.21.3"
 thiserror = "2.0.21"
 

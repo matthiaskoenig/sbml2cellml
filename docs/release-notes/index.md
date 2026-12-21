@@ -6,6 +6,7 @@ The releases of `sbml2cellml`, newest first. Every release is available from [py
 
 | version | date | content |
 | --- | --- | --- |
+| [0.7.3](0.7.3.md) | 2026-12-21 | SBML simulation and conversion with sbmlsim-core and sbmlsim-sbml 0.100.0 |
 | [0.7.2](0.7.2.md) | 2026-12-17 | Faster CellML to SBML conversion and caching of large validated models |
 | [0.7.1](0.7.1.md) | 2026-12-17 | Faster conversions, conversion time boxplots and native C simulation with sbmlsim-core |
 | [0.7.0](0.7.0.md) | 2026-12-17 | Conversion time histograms, refreshed benchmarks and Python 3.12 through 3.15 |

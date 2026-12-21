@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "sbml2cellml"
-version = "0.7.2"
+version = "0.7.3"
 description = "sbml2cellml converts between SBML and CellML."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -53,7 +53,7 @@ dependencies = [
 # (`sbml2cellml.sbmlsim`), results and plots
 simulate = [
 	"libopencor>=2.20261211.0",
-	"sbmlsim-core>=0.93.0",
+	"sbmlsim-core>=0.100.0",
 	"pandas>=3.1.2",
 	"matplotlib>=3.11.2",
 ]
