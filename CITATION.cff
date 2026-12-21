@@ -9,8 +9,8 @@ authors:
     orcid: "https://orcid.org/0000-0003-1725-179X"
     affiliation: "Humboldt-University Berlin, Faculty of Life Science, Institute for Biology, Biology, Berlin; University Lübeck; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Germany"
 version: "0.7.3"
-date-released: "2026-12-17"
-doi: "10.5281/zenodo.22829187"
+date-released: "2026-12-21"
+doi: "10.5281/zenodo.25476439"
 license: MIT
 repository-code: "https://github.com/matthiaskoenig/sbml2cellml"
 url: "https://matthiaskoenig.github.io/sbml2cellml"
