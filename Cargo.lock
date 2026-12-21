@@ -179,9 +179,9 @@ dependencies = [
 
 [[package]]
 name = "sbmlsim-sbml"
-version = "0.99.0"
+version = "0.100.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c21ff288afc61dfb3399d804461491a5503743d3a5efa23b3fc54b12bfdb10c7"
+checksum = "544ec5b0162a92e7b2c38dea1acabbdb6b02a52ef8f5ca89ca11742f897984c4"
 dependencies = [
  "roxmltree",
  "thiserror",

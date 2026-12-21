@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __author__ = "Matthias Koenig"
-__version__ = "0.7.2"
+__version__ = "0.7.3"
 
 program_name: str = "sbml2cellml"
 
